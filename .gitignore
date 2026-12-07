@@ -7,3 +7,5 @@ dist/
 tsconfig.tsbuildinfo
 .env*
 !.env.example
+
+wordpress/*.zip
