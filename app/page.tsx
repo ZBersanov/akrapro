@@ -1,5 +1,4 @@
 import { preload } from "react-dom";
-import { Advantages } from "@/components/advantages";
 import { Contacts } from "@/components/contacts";
 import { Hero } from "@/components/hero";
 import { MediaSection } from "@/components/media-section";
@@ -25,7 +24,6 @@ export default function HomePage() {
       <main>
         <Hero />
         <Services />
-        <Advantages />
         <Portfolio />
         <MediaSection />
         <School />

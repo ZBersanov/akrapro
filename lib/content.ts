@@ -13,7 +13,7 @@ const baseSite = {
   addressShort: "ул. Ханкальская, 81",
   phone: "+7 (989) 930-66-55",
   phoneHref: "tel:+79899306655",
-  whatsapp: "79899306655",
+  whatsapp: "79899306665",
   hours: "Ежедневно · по записи",
   coordinates: "43.3169° N · 45.6981° E",
   mapUrl: "https://yandex.ru/maps/?text=" + encodeURIComponent("Грозный, Ханкальская 81"),
@@ -50,45 +50,6 @@ const baseHero = {
     { value: 8, suffix: "+", label: "лет в детейлинге", animate: true },
     { value: 37, suffix: "", label: "мастеров в штате", animate: true },
     { value: 2017, suffix: "", label: "год основания", animate: false },
-  ],
-};
-
-const baseAdvantages = {
-  eyebrow: "Преимущества",
-  title: ["Почему", "Akrapro"],
-  lead:
-    "Опыт, собственная школа и контроль на каждом этапе. Мы отвечаем за результат, а не просто выполняем список работ.",
-  stats: [
-    {
-      value: 5000,
-      suffix: "+",
-      label: "автомобилей обслужено",
-      note: "С 2017 года в Грозном",
-    },
-    {
-      value: 8,
-      suffix: "+",
-      label: "лет в детейлинге",
-      note: "Ежедневная практика",
-    },
-    {
-      value: 37,
-      suffix: "",
-      label: "мастеров в штате",
-      note: "Своя школа и наставники",
-    },
-    {
-      value: 6,
-      suffix: "",
-      label: "курсов школы",
-      note: "От базового до оклейки",
-    },
-  ],
-  points: [
-    "Смета до начала работ",
-    "Гарантия на выполненные работы",
-    "Материалы мировых брендов",
-    "Контроль результата под светом",
   ],
 };
 
@@ -545,10 +506,27 @@ function mergeOverride<T>(base: T, override: unknown): T {
 
 const cms = (cmsData ?? {}) as Record<string, unknown>;
 
-export const site = mergeOverride(baseSite, cms.site);
+/**
+ * The CMS previously stored a number ending in ...55, which is not registered
+ * in WhatsApp. Correct it so every WhatsApp button opens a real chat.
+ */
+const LEGACY_WHATSAPP = "79899306655";
+const WHATSAPP_NUMBER = "79899306665";
+
+function normalizeWhatsapp(value: unknown): string {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  if (!digits || digits === LEGACY_WHATSAPP) return WHATSAPP_NUMBER;
+  return digits;
+}
+
+const mergedSite = mergeOverride(baseSite, cms.site);
+
+export const site = {
+  ...mergedSite,
+  whatsapp: normalizeWhatsapp(mergedSite.whatsapp),
+};
 export const nav = mergeOverride(baseNav, cms.nav);
 export const hero = mergeOverride(baseHero, cms.hero);
-export const advantages = mergeOverride(baseAdvantages, cms.advantages);
 export const marquee = mergeOverride(baseMarquee, cms.marquee);
 export const studio = mergeOverride(baseStudio, cms.studio);
 export const process = mergeOverride(baseProcess, cms.process);

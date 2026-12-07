@@ -42,7 +42,6 @@ const document = {
   site: content.site,
   nav: content.nav,
   hero: content.hero,
-  advantages: content.advantages,
   marquee: content.marquee,
   services: content.services,
   works: content.works,

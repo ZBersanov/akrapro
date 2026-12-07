@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Akrapro Content Endpoint
  * Description: Headless-CMS endpoint and a simple content editor for the Akrapro Next.js site.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Akrapro
  * Requires at least: 6.2
  * Requires PHP: 8.0
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AKRAPRO_VERSION = '1.1.1';
+const AKRAPRO_VERSION = '1.1.2';
 const AKRAPRO_CONTENT_OPTION = 'akrapro_content_json';
 const AKRAPRO_WEBHOOK_OPTION = 'akrapro_deploy_webhook';
 const AKRAPRO_WEBHOOK_TOKEN_OPTION = 'akrapro_deploy_token';
@@ -239,24 +239,6 @@ function akrapro_build_from_post(): array
     }
     $data['hero'] = $hero;
 
-    // --- Преимущества -----------------------------------------------------
-    $advantages = isset($data['advantages']) && is_array($data['advantages']) ? $data['advantages'] : [];
-    foreach (['eyebrow', 'lead'] as $key) {
-        if (isset($post['advantages'][$key])) {
-            $advantages[$key] = sanitize_text_field($post['advantages'][$key]);
-        }
-    }
-    if (isset($post['advantages']['title'])) {
-        $advantages['title'] = akrapro_lines($post['advantages']['title']);
-    }
-    if (isset($post['advantages']['points'])) {
-        $advantages['points'] = akrapro_lines($post['advantages']['points']);
-    }
-    if (isset($post['advantages']['stats'])) {
-        $advantages['stats'] = akrapro_collect_stats($post['advantages']['stats']);
-    }
-    $data['advantages'] = $advantages;
-
     // --- Услуги -----------------------------------------------------------
     if (isset($post['services']) && is_array($post['services'])) {
         $groups = [];
@@ -470,27 +452,6 @@ function akrapro_collect_facts($rows, bool $withAnimate): array
         $facts[] = $fact;
     }
     return $facts;
-}
-
-function akrapro_collect_stats($rows): array
-{
-    $stats = [];
-    foreach ((array) $rows as $row) {
-        if (!is_array($row)) {
-            continue;
-        }
-        $label = sanitize_text_field($row['label'] ?? '');
-        if ($label === '') {
-            continue;
-        }
-        $stats[] = [
-            'value' => (int) ($row['value'] ?? 0),
-            'suffix' => sanitize_text_field($row['suffix'] ?? ''),
-            'label' => $label,
-            'note' => sanitize_text_field($row['note'] ?? ''),
-        ];
-    }
-    return $stats;
 }
 
 // ---------------------------------------------------------------------------
@@ -712,7 +673,6 @@ function akrapro_content_render_page(): void
     $data = akrapro_content_data();
     $site = is_array($data['site'] ?? null) ? $data['site'] : [];
     $hero = is_array($data['hero'] ?? null) ? $data['hero'] : [];
-    $advantages = is_array($data['advantages'] ?? null) ? $data['advantages'] : [];
     $media = is_array($data['media'] ?? null) ? $data['media'] : [];
     $school = is_array($data['school'] ?? null) ? $data['school'] : [];
 
@@ -766,30 +726,6 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'label', 'Подпись', '');
         akrapro_field_checkbox($base, 'animate', 'Анимировать', true);
     }, 'Добавить цифру');
-    echo '</div>';
-
-    // Преимущества
-    echo '<div class="akr-section"><h2>Преимущества</h2>';
-    akrapro_field_text('akrapro', 'advantages.eyebrow', 'Надзаголовок', $advantages['eyebrow'] ?? '');
-    akrapro_field_lines('akrapro', 'advantages.title', 'Заголовок', $advantages['title'] ?? []);
-    akrapro_field_textarea('akrapro', 'advantages.lead', 'Описание', $advantages['lead'] ?? '');
-    akrapro_field_lines('akrapro', 'advantages.points', 'Пункты', $advantages['points'] ?? []);
-    akrapro_rep_open('advantages.stats', 'Показатели', 'Добавить показатель');
-    foreach ((array) ($advantages['stats'] ?? []) as $i => $stat) {
-        $base = 'akrapro[advantages][stats][' . $i . ']';
-        akrapro_item_open('Показатель ' . ($i + 1));
-        akrapro_field_number($base, 'value', 'Значение', $stat['value'] ?? 0);
-        akrapro_field_text($base, 'suffix', 'Суффикс', $stat['suffix'] ?? '');
-        akrapro_field_text($base, 'label', 'Подпись', $stat['label'] ?? '');
-        akrapro_field_text($base, 'note', 'Пояснение', $stat['note'] ?? '');
-        akrapro_item_close();
-    }
-    akrapro_rep_template('Показатель', static function (string $base): void {
-        akrapro_field_number($base, 'value', 'Значение', 0);
-        akrapro_field_text($base, 'suffix', 'Суффикс', '');
-        akrapro_field_text($base, 'label', 'Подпись', '');
-        akrapro_field_text($base, 'note', 'Пояснение', '');
-    }, 'Добавить показатель');
     echo '</div>';
 
     // Услуги

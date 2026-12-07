@@ -18,7 +18,8 @@
 
 - Удалены секции **«Студия»** и **«Процесс»** со страницы.
 - Из меню/футера убран пункт «Студия».
-- Порядок секций: Hero → Services → Advantages → Portfolio → Media → School → Contacts.
+- Порядок секций: Hero → Services → Portfolio → Media → School → Contacts.
+- Секция «Преимущества» удалена полностью: компонент, данные и поля в WordPress.
 - Файлы `components/manifesto.tsx` и `components/process.tsx` остались, но не используются.
 
 ### Баг с обновлением/кэшем
