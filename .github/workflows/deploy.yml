@@ -76,5 +76,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lib/wp.generated.json
-          git diff --cached --quiet || git commit -m "chore: update WordPress content"
+          git diff --cached --quiet || git commit -m "chore: update WordPress content [skip ci]"
           git push
