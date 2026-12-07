@@ -1,4 +1,4 @@
-# Akrapro — передача контекста в новый чат
+﻿# Akrapro — передача контекста в новый чат
 
 Дата: 2026-12-07. Проект: `C:\Users\Zaur\akrapro`.
 
@@ -66,12 +66,12 @@
 ### WordPress
 
 - Плагин: `wordpress/akrapro-content/akrapro-content.php`.
-- Версия в проекте: **1.1.0**.
-- Что нового в 1.1.0: обычная форма редактирования (тексты, цены, картинки из
+- Версия в проекте: **1.1.1**.
+- Что нового в 1.1.1: обычная форма редактирования (тексты, цены, картинки из
   медиатеки, YouTube), `defaults.json`, `admin.js` / `admin.css`, JSON остался
   расширенным режимом. Webhook умеет отправлять `Authorization` для GitHub.
-- Архивы собираются скриптом: `npm run wp:pack` → `wordpress/akrapro-content-1.1.0.zip` и `wordpress/akrapro-content-1.1.0-flat.zip`.
-- Копия на рабочем столе: `C:\Users\Zaur\Desktop\akrapro-content-1.1.0.zip`.
+- Архивы собираются скриптом: `npm run wp:pack` → `wordpress/akrapro-content-1.1.1.zip` и `wordpress/akrapro-content-1.1.1-flat.zip`.
+- Копия на рабочем столе: `C:\Users\Zaur\Desktop\akrapro-content-1.1.1.zip`.
 - В ZIP должно быть (разделитель только `/`):
   ```text
   akrapro-content/
@@ -165,7 +165,7 @@ akrapro-content\akrapro-content.php
   и не искажается.
 - Схема полей и правила для картинок/видео: `docs/wordpress.md` §8.
 
-### Плагин 1.1.0: форма вместо JSON
+### Плагин 1.1.1: форма вместо JSON
 
 - «Настройки → Akrapro Content» теперь открывается **формой**: контакты,
   первый экран, преимущества, услуги и цены, работы, медиа, школа, меню.
@@ -190,6 +190,12 @@ akrapro-content\akrapro-content.php
 - Мгновенный запуск после сохранения: webhook
   `https://api.github.com/repos/USER/REPO/dispatches` + GitHub-токен в поле
   «Токен webhook».
+- Альтернатива, если форма «Деплой» капризничает: константы в `wp-config.php`
+  ```php
+  define( 'AKRAPRO_DEPLOY_WEBHOOK', 'https://api.github.com/repos/ZBersanov/akrapro/dispatches' );
+  define( 'AKRAPRO_DEPLOY_TOKEN', 'github_pat_...' );
+  ```
+  Константы важнее полей формы.
 - Инструкция: `docs/auto-deploy.md`.
 
 
@@ -335,3 +341,4 @@ out/                         готовая статическая сборка
 
 Или приложите содержимое этого файла. Новый чат не видит историю текущего, поэтому
 этот файл — единственный источник контекста.
+

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Akrapro Content Endpoint
  * Description: Headless-CMS endpoint and a simple content editor for the Akrapro Next.js site.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Akrapro
  * Requires at least: 6.2
  * Requires PHP: 8.0
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AKRAPRO_VERSION = '1.1.0';
+const AKRAPRO_VERSION = '1.1.1';
 const AKRAPRO_CONTENT_OPTION = 'akrapro_content_json';
 const AKRAPRO_WEBHOOK_OPTION = 'akrapro_deploy_webhook';
 const AKRAPRO_WEBHOOK_TOKEN_OPTION = 'akrapro_deploy_token';
@@ -550,13 +550,13 @@ function akrapro_content_register_settings(): void
         'default' => '',
     ]);
 
-    register_setting('akrapro_content', AKRAPRO_WEBHOOK_OPTION, [
+    register_setting('akrapro_deploy', AKRAPRO_WEBHOOK_OPTION, [
         'type' => 'string',
         'sanitize_callback' => 'esc_url_raw',
         'default' => '',
     ]);
 
-    register_setting('akrapro_content', AKRAPRO_WEBHOOK_TOKEN_OPTION, [
+    register_setting('akrapro_deploy', AKRAPRO_WEBHOOK_TOKEN_OPTION, [
         'type' => 'string',
         'sanitize_callback' => 'sanitize_text_field',
         'default' => '',
@@ -948,8 +948,9 @@ function akrapro_content_render_page(): void
 
     // Deploy settings
     echo '<div class="akr-section"><h2>Деплой</h2>';
+    echo '<p class="description">Если форма не сохраняется, задайте константы <code>AKRAPRO_DEPLOY_WEBHOOK</code> и <code>AKRAPRO_DEPLOY_TOKEN</code> в <code>wp-config.php</code> — они важнее полей ниже.</p>';
     echo '<form method="post" action="options.php">';
-    settings_fields('akrapro_content');
+    settings_fields('akrapro_deploy');
     echo '<p class="akr-field"><label>Deploy webhook</label>';
     echo '<input type="url" class="regular-text" name="' . esc_attr(AKRAPRO_WEBHOOK_OPTION) . '" value="' . esc_attr((string) get_option(AKRAPRO_WEBHOOK_OPTION, '')) . '" placeholder="https://api.github.com/repos/USER/REPO/dispatches">';
     echo '<span class="description">Необязательно. Вызывается после сохранения контента.</span></p>';
@@ -985,13 +986,17 @@ function akrapro_content_trigger_deploy($old_value, $value): void
         return;
     }
 
-    $webhook = esc_url_raw((string) get_option(AKRAPRO_WEBHOOK_OPTION, ''));
+    $webhook = defined('AKRAPRO_DEPLOY_WEBHOOK')
+        ? (string) AKRAPRO_DEPLOY_WEBHOOK
+        : esc_url_raw((string) get_option(AKRAPRO_WEBHOOK_OPTION, ''));
     if (!$webhook) {
         return;
     }
 
     $headers = ['Content-Type' => 'application/json'];
-    $token = (string) get_option(AKRAPRO_WEBHOOK_TOKEN_OPTION, '');
+    $token = defined('AKRAPRO_DEPLOY_TOKEN')
+        ? (string) AKRAPRO_DEPLOY_TOKEN
+        : (string) get_option(AKRAPRO_WEBHOOK_TOKEN_OPTION, '');
     if ($token !== '') {
         $headers['Authorization'] = 'Bearer ' . $token;
         $headers['Accept'] = 'application/vnd.github+json';

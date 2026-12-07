@@ -4,7 +4,7 @@ Tags: headless, cms, rest-api, content
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ wp:pull`). Saving content can trigger a deploy webhook.
 5. Set `WP_API_URL` and `WP_API_TOKEN` in the Next.js `.env.local`.
 
 == Changelog ==
+
+= 1.1.1 =
+* Deploy settings moved to their own option group so saving them cannot touch content.
+* Deploy webhook/token can be set in wp-config.php (AKRAPRO_DEPLOY_WEBHOOK, AKRAPRO_DEPLOY_TOKEN).
 
 = 1.1.0 =
 * Simple content editor: fields, repeaters, media library picker, YouTube links.

@@ -78,6 +78,18 @@ Actions → **Build and deploy** → **Run workflow** (ветка `main`).
 Токен хранится в базе WordPress. Если это нежелательно — оставьте поле пустым
 и пользуйтесь расписанием.
 
+### Если форма «Деплой» не сохраняется
+
+Добавьте в `wp-config.php` (до строки `/* That's all, stop editing! */`):
+
+```php
+define( 'AKRAPRO_DEPLOY_WEBHOOK', 'https://api.github.com/repos/ZBersanov/akrapro/dispatches' );
+define( 'AKRAPRO_DEPLOY_TOKEN', 'github_pat_...' );
+```
+
+Константы важнее полей формы: плагин использует их, даже если поля пустые.
+Форму после этого можно не трогать.
+
 ## 5. Если что-то не так
 
 - **FTP: 530 Login incorrect** — проверьте логин/пароль и что FTP включён в
