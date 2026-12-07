@@ -1,0 +1,102 @@
+.akrapro-admin .akr-section {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  margin: 16px 0;
+  padding: 4px 20px 16px;
+  max-width: 980px;
+}
+
+.akrapro-admin .akr-section > h2 {
+  border-bottom: 1px solid #f0f0f1;
+  font-size: 16px;
+  margin: 12px 0;
+  padding-bottom: 8px;
+}
+
+.akrapro-admin .akr-field {
+  margin: 10px 0;
+}
+
+.akrapro-admin .akr-field > label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.akrapro-admin .akr-field .description {
+  display: block;
+  margin-top: 4px;
+}
+
+.akrapro-admin .akr-check label {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  font-weight: 400;
+}
+
+.akrapro-admin .akr-rep {
+  border: 1px dashed #c3c4c7;
+  border-radius: 4px;
+  margin: 14px 0;
+  padding: 10px 12px;
+}
+
+.akrapro-admin .akr-rep > h3 {
+  font-size: 14px;
+  margin: 4px 0 10px;
+}
+
+.akrapro-admin .akr-items {
+  display: grid;
+  gap: 10px;
+}
+
+.akrapro-admin .akr-item {
+  background: #f6f7f7;
+  border: 1px solid #dcdcde;
+  border-left: 3px solid #2271b1;
+  border-radius: 3px;
+  padding: 8px 12px 4px;
+}
+
+.akrapro-admin .akr-item-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.akrapro-admin .akr-item .akr-rep {
+  background: #fff;
+}
+
+.akrapro-admin .akr-preview {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  border-radius: 3px;
+  display: block;
+  margin-top: 8px;
+  max-height: 120px;
+  max-width: 220px;
+  object-fit: cover;
+}
+
+.akrapro-admin .akr-add {
+  margin-top: 10px;
+}
+
+.akrapro-admin .akr-remove {
+  color: #b32d2e;
+  cursor: pointer;
+}
+
+.akrapro-admin .akrapro-form {
+  max-width: 980px;
+}
+
+.akrapro-admin .akr-advanced textarea {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12px;
+}

@@ -1,0 +1,475 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------
+   Fonts — self-hosted, with Cyrillic coverage (no missing glyphs)
+   --------------------------------------------------------------- */
+
+/* Unbounded — display */
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded/unbounded-cyrillic-ext.woff2") format("woff2");
+  unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded/unbounded-cyrillic.woff2") format("woff2");
+  unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded/unbounded-latin-ext.woff2") format("woff2");
+  unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308,
+    u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113,
+    u+2c60-2c7f, u+a720-a7ff;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded/unbounded-latin.woff2") format("woff2");
+  unicode-range: u+0000-00ff, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304,
+    u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd;
+}
+
+/* Manrope — interface / body */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope/manrope-cyrillic-ext.woff2") format("woff2");
+  unicode-range: u+0460-052f, u+1c80-1c8a, u+20b4, u+2de0-2dff, u+a640-a69f, u+fe2e-fe2f;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope/manrope-cyrillic.woff2") format("woff2");
+  unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: u+0100-02ba, u+02bd-02c5, u+02c7-02cc, u+02ce-02d7, u+02dd-02ff, u+0304, u+0308,
+    u+0329, u+1d00-1dbf, u+1e00-1e9f, u+1ef2-1eff, u+2020, u+20a0-20ab, u+20ad-20c4, u+2113,
+    u+2c60-2c7f, u+a720-a7ff;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope/manrope-latin.woff2") format("woff2");
+  unicode-range: u+0000-00ff, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304,
+    u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd;
+}
+
+/* JetBrains Mono — small technical data only */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains/jetbrains-cyrillic.woff2") format("woff2");
+  unicode-range: u+0301, u+0400-045f, u+0490-0491, u+04b0-04b1, u+2116;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains/jetbrains-latin.woff2") format("woff2");
+  unicode-range: u+0000-00ff, u+0131, u+0152-0153, u+02bb-02bc, u+02c6, u+02da, u+02dc, u+0304,
+    u+0308, u+0329, u+2000-206f, u+20ac, u+2122, u+2191, u+2193, u+2212, u+2215, u+feff, u+fffd;
+}
+
+/* ---------------------------------------------------------------
+   Tokens
+   --------------------------------------------------------------- */
+
+:root {
+  --base: #0a0a0b;
+  --graphite: #121214;
+  --card: #17181a;
+  --paper: #f2efe9;
+  --paper-2: #e9e5dd;
+  --ink: #f4f2ee;
+  --ink-dark: #141416;
+  --muted: #8b8b8b;
+  --muted-dark: #6b6862;
+  --accent: #ff6b1a;
+  --burnt: #9c3d16;
+  --burnt-deep: #722a0e;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-dark: rgba(20, 20, 22, 0.1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--base);
+  scrollbar-color: #2c2c2e var(--base);
+  overflow-x: clip;
+}
+
+body {
+  background: var(--base);
+  color: var(--ink);
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  font-feature-settings: "ss01" 1, "kern" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--base);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--base);
+}
+::-webkit-scrollbar-thumb {
+  background: #2c2c2e;
+  border: 2px solid var(--base);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d3d40;
+}
+
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+/* ---------------------------------------------------------------
+   Components
+   --------------------------------------------------------------- */
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .shell-wide {
+    @apply mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .section {
+    @apply relative py-20 sm:py-24 lg:py-32;
+  }
+
+  .display {
+    font-family: "Unbounded", Arial, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-transform: none;
+  }
+
+  .h1 {
+    @apply display;
+    font-size: clamp(2.45rem, 6.4vw, 6.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .h2 {
+    @apply display;
+    font-size: clamp(2rem, 4.4vw, 3.85rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .h3 {
+    @apply display;
+    font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    @apply text-[16px] leading-[1.65] sm:text-[17px];
+  }
+
+  .eyebrow {
+    @apply font-sans text-[12px] font-semibold uppercase leading-none tracking-[0.14em] sm:text-[12.5px];
+  }
+
+  .copy {
+    @apply text-[15px] leading-[1.7] sm:text-[16px];
+  }
+
+  .btn {
+    @apply relative inline-flex h-[52px] select-none items-center justify-center gap-2.5 rounded-full px-7 font-sans text-[14px] font-semibold leading-none;
+    transition:
+      transform 0.3s var(--ease),
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      opacity 0.3s var(--ease);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+  .btn svg {
+    transition: transform 0.35s var(--ease);
+  }
+  .btn:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #17130f;
+  }
+  .btn-primary:hover {
+    background: #ff8140;
+  }
+
+  .btn-dark {
+    background: #141416;
+    color: var(--ink);
+  }
+  .btn-dark:hover {
+    background: #26262a;
+  }
+
+  .btn-light {
+    background: var(--ink);
+    color: #141416;
+  }
+  .btn-light:hover {
+    background: #ffffff;
+  }
+
+  .btn-outline {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--ink);
+  }
+  .btn-outline:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-outline-dark {
+    border: 1px solid rgba(20, 20, 22, 0.18);
+    color: #141416;
+  }
+  .btn-outline-dark:hover {
+    border-color: rgba(20, 20, 22, 0.4);
+    background: rgba(20, 20, 22, 0.05);
+  }
+
+  .btn-sm {
+    @apply h-[44px] px-5 text-[13px];
+  }
+  .btn-lg {
+    @apply h-[58px] px-8 text-[15px];
+  }
+
+  .icon-btn {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors duration-300;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .card-dark {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 24px;
+  }
+
+  .card-light {
+    background: #ffffff;
+    border: 1px solid rgba(20, 20, 22, 0.06);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px -40px rgba(20, 20, 22, 0.35);
+  }
+
+  .img-cover {
+    @apply h-full w-full object-cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .group:hover .img-cover {
+    transform: scale(1.035);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stat-big {
+    @apply display;
+    font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion helpers
+   --------------------------------------------------------------- */
+
+/* CSS-driven so the hero is visible even if JS fails/hydration is delayed. */
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-fade {
+  animation: hero-fade 0.8s var(--ease) both;
+}
+
+.hero-zoom {
+  animation: hero-zoom 1.8s var(--ease) both;
+}
+
+.clip-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.u-link {
+  position: relative;
+}
+.u-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease);
+}
+.u-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ---------------------------------------------------------------
+   Stale-HTML repair
+   ---------------------------------------------------------------
+   If a CDN/browser/tunnel serves an old HTML snapshot with a newer JS
+   bundle, React may log a hydration mismatch. These rules guarantee that
+   old inline "hidden" styles from previous builds can never hide content.
+   New builds don't use opacity/clip hiding for server-rendered content. */
+main [style*="opacity:0.001"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+main .clip-line > span {
+  transform: none !important;
+}
+main h1 [style*="translateY(110%"] {
+  transform: none !important;
+}
+main [style*="clip-path:inset(0 0 100%"] {
+  clip-path: none !important;
+}
+
+@media (scripting: none) {
+  [style*="opacity:0"] {
+    opacity: 1 !important;
+  }
+  .clip-line > span {
+    transform: none !important;
+  }
+  [style*="clip-path"] {
+    clip-path: none !important;
+  }
+}
+
+/* Subtle grid used by the 404 page. */
+.grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+  .img-cover {
+    transform: none !important;
+  }
+}

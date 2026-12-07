@@ -1,0 +1,80 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Проверяем контент в WordPress каждые 10 минут.
+    - cron: "*/10 * * * *"
+  repository_dispatch:
+    types: [content-updated]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull content from WordPress
+        run: npm run wp:pull
+        env:
+          WP_API_URL: ${{ secrets.WP_API_URL }}
+          WP_API_TOKEN: ${{ secrets.WP_API_TOKEN }}
+
+      - name: Decide whether to deploy
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif ! git diff --quiet -- lib/wp.generated.json; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build static site
+        if: steps.changes.outputs.deploy == 'true'
+        run: npm run build
+
+      - name: Deploy to Handyhost over FTP
+        if: steps.changes.outputs.deploy == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          dangerous-clean-slate: false
+          log-level: standard
+
+      - name: Remember pulled content
+        if: steps.changes.outputs.deploy == 'true'
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/wp.generated.json
+          git diff --cached --quiet || git commit -m "chore: update WordPress content"
+          git push
