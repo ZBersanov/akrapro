@@ -8,11 +8,11 @@
     "addressShort": "ул. Ханкальская, 81",
     "phone": "+7 (989) 930-66-55",
     "phoneHref": "tel:+79899306655",
-    "whatsapp": "79899306655",
+    "whatsapp": "79899306665",
     "hours": "Ежедневно · по записи",
     "coordinates": "43.3169° N · 45.6981° E",
-    "mapUrl": "https://yandex.ru/maps/?text=%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9%2C%20%D0%A5%D0%B0%D0%BD%D0%BA%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%2081",
-    "mapEmbed": "https://yandex.ru/map-widget/v1/?text=%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9%2C%20%D0%A5%D0%B0%D0%BD%D0%BA%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%2081&z=16"
+    "mapUrl": "https://yandex.ru/maps/?text=%D0%B3.%20%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9%2C%20%D1%83%D0%BB.%20%D0%A5%D0%B0%D0%BD%D0%BA%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%2C%2081",
+    "mapEmbed": "https://yandex.ru/map-widget/v1/?text=%D0%B3.%20%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9%2C%20%D1%83%D0%BB.%20%D0%A5%D0%B0%D0%BD%D0%BA%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%2C%2081&z=16"
   },
   "nav": [
     {
@@ -49,7 +49,6 @@
     "secondary": "Смотреть работы",
     "image": {
       "src": "/images/work/w15-1280.webp",
-      "srcSet": "/images/work/w15-900.webp 900w, /images/work/w15-1280.webp 1280w",
       "alt": "Чёрный седан в свете ламп детейлинг-студии Akrapro",
       "sizes": "100vw"
     },
@@ -79,46 +78,6 @@
         "label": "год основания",
         "animate": false
       }
-    ]
-  },
-  "advantages": {
-    "eyebrow": "Преимущества",
-    "title": [
-      "Почему",
-      "Akrapro"
-    ],
-    "lead": "Опыт, собственная школа и контроль на каждом этапе. Мы отвечаем за результат, а не просто выполняем список работ.",
-    "stats": [
-      {
-        "value": 5000,
-        "suffix": "+",
-        "label": "автомобилей обслужено",
-        "note": "С 2017 года в Грозном"
-      },
-      {
-        "value": 8,
-        "suffix": "+",
-        "label": "лет в детейлинге",
-        "note": "Ежедневная практика"
-      },
-      {
-        "value": 37,
-        "suffix": "",
-        "label": "мастеров в штате",
-        "note": "Своя школа и наставники"
-      },
-      {
-        "value": 6,
-        "suffix": "",
-        "label": "курсов школы",
-        "note": "От базового до оклейки"
-      }
-    ],
-    "points": [
-      "Смета до начала работ",
-      "Гарантия на выполненные работы",
-      "Материалы мировых брендов",
-      "Контроль результата под светом"
     ]
   },
   "marquee": [
@@ -249,7 +208,6 @@
     {
       "index": "01",
       "src": "/images/work/w08-1000.webp",
-      "srcSet": "/images/work/w08-640.webp 640w, /images/work/w08-1000.webp 1000w",
       "alt": "Mercedes-Benz SLR McLaren в детейлинг-студии Akrapro",
       "tag": "Детейлинг",
       "title": "Mercedes SLR",
@@ -259,7 +217,6 @@
     {
       "index": "02",
       "src": "/images/work/w01-1100.webp",
-      "srcSet": "/images/work/w01-640.webp 640w, /images/work/w01-1100.webp 1100w",
       "alt": "Красный Mercedes-AMG после керамического покрытия",
       "tag": "Керамика",
       "title": "Mercedes-AMG",
@@ -269,7 +226,6 @@
     {
       "index": "03",
       "src": "/images/work/w13-1500.webp",
-      "srcSet": "/images/work/w13-900.webp 900w, /images/work/w13-1500.webp 1500w",
       "alt": "BMW M5 с матовой плёнкой в студии",
       "tag": "Оклейка",
       "title": "BMW M5",
@@ -279,7 +235,6 @@
     {
       "index": "04",
       "src": "/images/work/w09-1000.webp",
-      "srcSet": "/images/work/w09-640.webp 640w, /images/work/w09-1000.webp 1000w",
       "alt": "Bugatti Veyron после полировки в студии Akrapro",
       "tag": "Полировка",
       "title": "Bugatti Veyron",
@@ -289,7 +244,6 @@
     {
       "index": "05",
       "src": "/images/work/w10-800.webp",
-      "srcSet": "/images/work/w10-520.webp 520w, /images/work/w10-800.webp 800w",
       "alt": "Оранжевый кастомный интерьер автомобиля",
       "tag": "Салон",
       "title": "Кастом-интерьер",
@@ -299,7 +253,6 @@
     {
       "index": "06",
       "src": "/images/work/w14-1500.webp",
-      "srcSet": "/images/work/w14-900.webp 900w, /images/work/w14-1500.webp 1500w",
       "alt": "Полировка кузова Toyota Camry",
       "tag": "Полировка",
       "title": "Toyota Camry",
@@ -309,7 +262,6 @@
     {
       "index": "07",
       "src": "/images/work/w04-1000.webp",
-      "srcSet": "/images/work/w04-640.webp 640w, /images/work/w04-1000.webp 1000w",
       "alt": "Спортбайк с кастомной оклейкой",
       "tag": "Оклейка",
       "title": "Sportbike",
@@ -319,7 +271,6 @@
     {
       "index": "08",
       "src": "/images/work/w15-1280.webp",
-      "srcSet": "/images/work/w15-900.webp 900w, /images/work/w15-1280.webp 1280w",
       "alt": "Mercedes-Benz CLS в свете ламп детейлинг-студии Akrapro",
       "tag": "Детейлинг",
       "title": "Mercedes CLS",
@@ -457,5 +408,45 @@
     "Гарантия на работы",
     "Материалы мировых брендов"
   ],
-  "ytChannel": "https://youtube.com/@akra_miami?si=QDyEUN74YUkh_t5C"
+  "ytChannel": "https://youtube.com/@akra_miami?si=QDyEUN74YUkh_t5C",
+  "advantages": {
+    "eyebrow": "Преимущества",
+    "title": [
+      "Почему",
+      "Akrapro"
+    ],
+    "lead": "Опыт, собственная школа и контроль на каждом этапе. Мы отвечаем за результат, а не просто выполняем список работ.",
+    "stats": [
+      {
+        "value": 5000,
+        "suffix": "+",
+        "label": "автомобилей обслужено",
+        "note": "С 2017 года в Грозном"
+      },
+      {
+        "value": 8,
+        "suffix": "+",
+        "label": "лет в детейлинге",
+        "note": "Ежедневная практика"
+      },
+      {
+        "value": 37,
+        "suffix": "",
+        "label": "мастеров в штате",
+        "note": "Своя школа и наставники"
+      },
+      {
+        "value": 6,
+        "suffix": "",
+        "label": "курсов школы",
+        "note": "От базового до оклейки"
+      }
+    ],
+    "points": [
+      "Смета до начала работ",
+      "Гарантия на выполненные работы",
+      "Материалы мировых брендов",
+      "Контроль результата под светом"
+    ]
+  }
 }
