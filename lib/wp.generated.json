@@ -48,9 +48,14 @@
     "primary": "Записаться",
     "secondary": "Смотреть работы",
     "image": {
-      "src": "/images/work/w15-1280.webp",
+      "src": "https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1.jpg",
+      "srcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1.jpg 600w, https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1-300x176.jpg 300w",
+      "webpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1-300x176.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/images-1.webp 600w",
+      "sizes": "100vw",
+      "width": 600,
+      "height": 351,
       "alt": "Чёрный седан в свете ламп детейлинг-студии Akrapro",
-      "sizes": "100vw"
+      "id": 19
     },
     "note": "Mercedes-Benz CLS · полировка и защита",
     "facts": [
@@ -98,6 +103,7 @@
       "title": "Оклейка и защита",
       "summary": "Полиуретан, винил и антигравийные плёнки",
       "image": "/images/work/w13-900.webp",
+      "imageAlt": "",
       "items": [
         {
           "name": "Оклейка «вкруг» глянцевым полиуретаном",
@@ -119,7 +125,12 @@
           "name": "Виниловая или чёрная полиуретановая плёнка",
           "price": "от 1 000 ₽"
         }
-      ]
+      ],
+      "imageId": 0,
+      "imageSrcSet": "/images/work/w13-900.webp",
+      "imageSizes": "(min-width: 1024px) 48vw, 100vw",
+      "imageWidth": 0,
+      "imageHeight": 0
     },
     {
       "id": "coating",
@@ -128,6 +139,7 @@
       "title": "Защитные покрытия",
       "summary": "Керамика, жидкое стекло и гидрофоб",
       "image": "/images/work/w01-640.webp",
+      "imageAlt": "",
       "items": [
         {
           "name": "Полировка + керамика, 3 слоя",
@@ -149,7 +161,12 @@
           "name": "Антидождь",
           "price": "от 2 500 ₽"
         }
-      ]
+      ],
+      "imageId": 0,
+      "imageSrcSet": "/images/work/w01-640.webp",
+      "imageSizes": "(min-width: 1024px) 48vw, 100vw",
+      "imageWidth": 0,
+      "imageHeight": 0
     },
     {
       "id": "polish",
@@ -158,6 +175,7 @@
       "title": "Полировка",
       "summary": "Убираем дефекты и возвращаем глубину цвета",
       "image": "/images/work/w14-900.webp",
+      "imageAlt": "",
       "items": [
         {
           "name": "Детейлинг-полировка",
@@ -175,7 +193,12 @@
           "name": "Удаление мелких царапин",
           "price": "по запросу"
         }
-      ]
+      ],
+      "imageId": 0,
+      "imageSrcSet": "/images/work/w14-900.webp",
+      "imageSizes": "(min-width: 1024px) 48vw, 100vw",
+      "imageWidth": 0,
+      "imageHeight": 0
     },
     {
       "id": "comfort",
@@ -184,6 +207,7 @@
       "title": "Комфорт и безопасность",
       "summary": "Доводчики, сигнализация и защита от угона",
       "image": "/images/work/w15-900.webp",
+      "imageAlt": "",
       "items": [
         {
           "name": "Установка доводчиков дверей",
@@ -201,7 +225,12 @@
           "name": "Химчистка салона",
           "price": "по запросу"
         }
-      ]
+      ],
+      "imageId": 0,
+      "imageSrcSet": "/images/work/w15-900.webp",
+      "imageSizes": "(min-width: 1024px) 48vw, 100vw",
+      "imageWidth": 0,
+      "imageHeight": 0
     }
   ],
   "works": [
@@ -212,7 +241,12 @@
       "tag": "Детейлинг",
       "title": "Mercedes SLR",
       "meta": "Подготовка к выдаче",
-      "size": "lg:col-span-7"
+      "size": "lg:col-span-7",
+      "id": 0,
+      "srcSet": "/images/work/w08-1000.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "02",
@@ -221,7 +255,12 @@
       "tag": "Керамика",
       "title": "Mercedes-AMG",
       "meta": "Керамика · 3 слоя",
-      "size": "lg:col-span-5"
+      "size": "lg:col-span-5",
+      "id": 0,
+      "srcSet": "/images/work/w01-1100.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "03",
@@ -230,7 +269,12 @@
       "tag": "Оклейка",
       "title": "BMW M5",
       "meta": "Матовая плёнка",
-      "size": "lg:col-span-4"
+      "size": "lg:col-span-4",
+      "id": 0,
+      "srcSet": "/images/work/w13-1500.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "04",
@@ -239,7 +283,12 @@
       "tag": "Полировка",
       "title": "Bugatti Veyron",
       "meta": "Полировка · защита",
-      "size": "lg:col-span-4"
+      "size": "lg:col-span-4",
+      "id": 0,
+      "srcSet": "/images/work/w09-1000.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "05",
@@ -248,7 +297,12 @@
       "tag": "Салон",
       "title": "Кастом-интерьер",
       "meta": "Ручная работа",
-      "size": "lg:col-span-4"
+      "size": "lg:col-span-4",
+      "id": 0,
+      "srcSet": "/images/work/w10-800.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "06",
@@ -257,7 +311,12 @@
       "tag": "Полировка",
       "title": "Toyota Camry",
       "meta": "Детейлинг-полировка",
-      "size": "lg:col-span-7"
+      "size": "lg:col-span-7",
+      "id": 0,
+      "srcSet": "/images/work/w14-1500.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "07",
@@ -266,7 +325,12 @@
       "tag": "Оклейка",
       "title": "Sportbike",
       "meta": "Кастомный дизайн",
-      "size": "lg:col-span-5"
+      "size": "lg:col-span-5",
+      "id": 0,
+      "srcSet": "/images/work/w04-1000.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     },
     {
       "index": "08",
@@ -275,7 +339,12 @@
       "tag": "Детейлинг",
       "title": "Mercedes CLS",
       "meta": "Полировка · защита",
-      "size": "lg:col-span-5"
+      "size": "lg:col-span-5",
+      "id": 0,
+      "srcSet": "/images/work/w15-1280.webp",
+      "sizes": "",
+      "width": 0,
+      "height": 0
     }
   ],
   "media": {
@@ -289,32 +358,62 @@
       "id": "YOMdyd_2fzU",
       "title": "Как убрать шагрень с кузова",
       "note": "Технология",
-      "poster": "/images/media/YOMdyd_2fzU-max.jpg"
+      "poster": "/images/media/YOMdyd_2fzU-max.jpg",
+      "posterSrcSet": "/images/media/YOMdyd_2fzU-max.jpg",
+      "posterSizes": "100vw",
+      "posterWidth": 0,
+      "posterHeight": 0,
+      "posterAlt": "Как убрать шагрень с кузова",
+      "posterId": 0
     },
     "episodes": [
       {
         "id": "xJj9cHSF4tg",
         "title": "Aston Martin DB9 и новый Toyota Tundra 2023",
         "note": "Проекты",
-        "poster": "/images/media/xJj9cHSF4tg.webp"
+        "poster": "/images/media/xJj9cHSF4tg.webp",
+        "posterAlt": "Aston Martin DB9 и новый Toyota Tundra 2023",
+        "posterId": 0,
+        "posterSrcSet": "/images/media/xJj9cHSF4tg.webp",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 0,
+        "posterHeight": 0
       },
       {
         "id": "_IFyhKa-4aE",
         "title": "Собираем самый дорогой Toyota Camry в России",
         "note": "Тюнинг",
-        "poster": "/images/media/_IFyhKa-4aE.webp"
+        "poster": "/images/media/_IFyhKa-4aE.webp",
+        "posterAlt": "Собираем самый дорогой Toyota Camry в России",
+        "posterId": 0,
+        "posterSrcSet": "/images/media/_IFyhKa-4aE.webp",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 0,
+        "posterHeight": 0
       },
       {
         "id": "GaKlATNgAwM",
         "title": "Переоборудование магазина в детейлинг-центр",
         "note": "Студия",
-        "poster": "/images/media/GaKlATNgAwM.webp"
+        "poster": "/images/media/GaKlATNgAwM.webp",
+        "posterAlt": "Переоборудование магазина в детейлинг-центр",
+        "posterId": 0,
+        "posterSrcSet": "/images/media/GaKlATNgAwM.webp",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 0,
+        "posterHeight": 0
       },
       {
         "id": "bunRtebU7j4",
         "title": "Купил убитый Мустанг под восстановление",
         "note": "Реставрация",
-        "poster": "/images/media/bunRtebU7j4.jpg"
+        "poster": "/images/media/bunRtebU7j4.jpg",
+        "posterAlt": "Купил убитый Мустанг под восстановление",
+        "posterId": 0,
+        "posterSrcSet": "/images/media/bunRtebU7j4.jpg",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 0,
+        "posterHeight": 0
       }
     ]
   },
@@ -326,6 +425,10 @@
     ],
     "lead": "Практика на реальных автомобилях, разбор материалов и поддержка после обучения. От базового курса до оклейки плёнкой.",
     "image": "/images/school/poster1-359.webp",
+    "imageSrcSet": "/images/school/poster1-359.webp",
+    "imageSizes": "100vw",
+    "imageWidth": 0,
+    "imageHeight": 0,
     "alt": "Практическое занятие в школе детейлинга Akrapro",
     "courses": [
       {
@@ -338,7 +441,12 @@
           "Химчистка, озонация и консервация салона",
           "Полировка, керамика и жидкое стекло",
           "Помощь с закупом и запуском дела"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-basic.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       },
       {
         "index": "02",
@@ -350,7 +458,12 @@
           "Практика на реальных автомобилях",
           "Инструменты MIRKA и набор для краски",
           "Сертификат и диплом школы"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-chips.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       },
       {
         "index": "03",
@@ -362,7 +475,12 @@
           "Принцип работы ДВС и диагностика",
           "Stage 1/2/3, EGR, DPF, AdBlue",
           "3 месяца поддержки после обучения"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-diagnostics.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       },
       {
         "index": "04",
@@ -374,7 +492,12 @@
           "Перетяжка потолка и стоек",
           "Руль и клаксон из экокожи",
           "Консультации по открытию дела"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-atelier.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       },
       {
         "index": "05",
@@ -386,7 +509,12 @@
           "Теория и практика оклейки «броней»",
           "Сравнение и выбор плёнок",
           "Самостоятельная оклейка передней части"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-ppf.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       },
       {
         "index": "06",
@@ -398,9 +526,15 @@
           "Смена цвета авто винилом",
           "Сравнение разных плёнок",
           "Советы по закупу инструмента"
-        ]
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/school/course-vinyl.jpg",
+        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
       }
-    ]
+    ],
+    "imageId": 0
   },
   "trust": [
     "Собственная школа",
