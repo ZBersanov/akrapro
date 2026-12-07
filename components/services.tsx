@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { services } from "@/lib/content";
 import { ArrowUpRight, Check, Close, Plus } from "./icons";
+import { MediaImage } from "./media-image";
 import { readSelection, writeSelection, SELECTION_EVENT } from "@/lib/selection";
 import { allServiceNames, serviceEntries } from "@/lib/service-catalog";
 import { pluralRu } from "@/lib/plural";
@@ -128,12 +129,18 @@ export function Services() {
   const preview = (
     <div className="relative aspect-[16/9] overflow-hidden rounded-[22px] lg:aspect-[16/10] lg:rounded-[24px]">
       {services.map((group, i) => (
-        <img
+        <MediaImage
           key={group.id}
-          src={group.image}
-          alt=""
-          loading="lazy"
-          decoding="async"
+          image={{
+            src: group.image,
+            srcSet: group.imageSrcSet,
+            webpSrcSet: group.imageWebpSrcSet,
+            sizes: group.imageSizes,
+            width: group.imageWidth,
+            height: group.imageHeight,
+            alt: group.imageAlt,
+          }}
+          sizes="(min-width: 1024px) 48vw, 100vw"
           className={clsx(
             "absolute inset-0 h-full w-full object-cover transition-all duration-700",
             active === i ? "scale-100 opacity-100" : "scale-105 opacity-0"

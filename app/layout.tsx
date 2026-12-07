@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { preconnect } from "react-dom";
 import "./globals.css";
-import { site } from "@/lib/content";
+import { hero, site } from "@/lib/content";
 import { BUILD_ID } from "@/lib/build";
 import { BuildGuard } from "@/components/build-guard";
 
@@ -74,6 +75,19 @@ const jsonLdString = JSON.stringify(jsonLd)
   .replace(/\u2029/g, "\\u2029");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const heroOrigin = (() => {
+    try {
+      const origin = new URL(hero.image.src).origin;
+      return origin === "https://akrapro.ru" ? "" : origin;
+    } catch {
+      return "";
+    }
+  })();
+
+  if (heroOrigin) {
+    preconnect(heroOrigin, { crossOrigin: "anonymous" });
+  }
+
   return (
     <html lang="ru" data-build={BUILD_ID}>
       <body className="bg-base text-ink antialiased">

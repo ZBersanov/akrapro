@@ -11,9 +11,14 @@ import { MobileCta } from "@/components/mobile-cta";
 import { hero } from "@/lib/content";
 
 export default function HomePage() {
-  preload(hero.image.src, {
+  const heroImage = hero.image;
+  const heroPreload = heroImage.webpSrcSet
+    ? heroImage.webpSrcSet.split(",")[0]?.trim().split(/\s+/)[0]
+    : heroImage.src;
+
+  preload(heroPreload || heroImage.src, {
     as: "image",
-    imageSrcSet: hero.image.srcSet,
+    imageSrcSet: heroImage.webpSrcSet || heroImage.srcSet,
     imageSizes: "100vw",
     fetchPriority: "high",
   });

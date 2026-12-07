@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Akrapro Content Endpoint
  * Description: Headless-CMS endpoint and a simple content editor for the Akrapro Next.js site.
- * Version: 1.1.2
+ * Version: 1.2.0
  * Author: Akrapro
  * Requires at least: 6.2
  * Requires PHP: 8.0
@@ -12,10 +12,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AKRAPRO_VERSION = '1.1.2';
+const AKRAPRO_VERSION = '1.2.0';
 const AKRAPRO_CONTENT_OPTION = 'akrapro_content_json';
 const AKRAPRO_WEBHOOK_OPTION = 'akrapro_deploy_webhook';
 const AKRAPRO_WEBHOOK_TOKEN_OPTION = 'akrapro_deploy_token';
+const AKRAPRO_DEPLOY_STATUS_OPTION = 'akrapro_deploy_status';
 
 /**
  * Optional shared secret for the read-only endpoint. Add this to wp-config.php:
@@ -174,6 +175,238 @@ function akrapro_clean_url($value): string
 }
 
 // ---------------------------------------------------------------------------
+// Images: responsive sizes + WebP
+// ---------------------------------------------------------------------------
+
+function akrapro_webp_supported(): bool
+{
+    static $supported = null;
+    if ($supported === null) {
+        $supported = function_exists('wp_image_editor_supports')
+            && wp_image_editor_supports(['mime_type' => 'image/webp']);
+    }
+    return $supported;
+}
+
+/**
+ * Creates a WebP copy for the original file and every generated subsize.
+ * Runs on upload, so editors do not have to think about formats.
+ */
+function akrapro_generate_webp(array $metadata, int $attachment_id, bool $force = false): array
+{
+    if ($attachment_id <= 0 || !akrapro_webp_supported() || empty($metadata['file'])) {
+        return [];
+    }
+
+    $mime = (string) get_post_mime_type($attachment_id);
+    if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        return [];
+    }
+
+    $uploads = wp_get_upload_dir();
+    if (!empty($uploads['error'])) {
+        return [];
+    }
+
+    $base_dir = trailingslashit((string) $uploads['basedir']);
+    $base_url = trailingslashit((string) $uploads['baseurl']);
+    $dir = dirname($base_dir . $metadata['file']);
+
+    $targets = ['full' => $base_dir . $metadata['file']];
+    foreach (($metadata['sizes'] ?? []) as $name => $size) {
+        if (!empty($size['file'])) {
+            $targets[$name] = $dir . '/' . $size['file'];
+        }
+    }
+
+    $webp = [];
+    $max_width = (int) apply_filters('max_srcset_image_width', 2048, [
+        (int) ($metadata['width'] ?? 0),
+        (int) ($metadata['height'] ?? 0),
+    ]);
+    foreach ($targets as $name => $path) {
+        if (!is_string($path) || !is_file($path)) {
+            continue;
+        }
+        if ($name === 'full' && !empty($metadata['width']) && (int) $metadata['width'] > $max_width) {
+            // The full original is never used by srcset on large images.
+            continue;
+        }
+
+        $webp_path = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
+        if (!is_string($webp_path) || $webp_path === $path) {
+            continue;
+        }
+
+        if ($force || !is_file($webp_path)) {
+            if ($force && is_file($webp_path)) {
+                @unlink($webp_path);
+            }
+            $editor = wp_get_image_editor($path);
+            if (is_wp_error($editor)) {
+                continue;
+            }
+            $editor->set_quality(82);
+            $saved = $editor->save($webp_path, 'image/webp');
+            if (is_wp_error($saved) || empty($saved['path']) || !is_file($saved['path'])) {
+                continue;
+            }
+            $webp_path = $saved['path'];
+        }
+
+        $webp[$name] = str_replace($base_dir, $base_url, $webp_path);
+    }
+
+    if ($webp !== []) {
+        update_post_meta($attachment_id, '_akrapro_webp', $webp);
+    }
+
+    return $webp;
+}
+
+function akrapro_generate_webp_on_upload($metadata, $attachment_id)
+{
+    if (is_array($metadata)) {
+        akrapro_generate_webp($metadata, (int) $attachment_id, true);
+    }
+    return $metadata;
+}
+add_filter('wp_generate_attachment_metadata', 'akrapro_generate_webp_on_upload', 20, 2);
+
+function akrapro_webp_srcset(array $webp, array $metadata): string
+{
+    if ($webp === [] || empty($metadata['width'])) {
+        return '';
+    }
+
+    $max_width = (int) apply_filters('max_srcset_image_width', 2048, [
+        (int) $metadata['width'],
+        (int) ($metadata['height'] ?? 0),
+    ]);
+    $candidates = [];
+    if (!empty($webp['full']) && (int) $metadata['width'] <= $max_width) {
+        $candidates[(int) $metadata['width']] = $webp['full'];
+    }
+    foreach (($metadata['sizes'] ?? []) as $name => $size) {
+        if (!empty($webp[$name]) && !empty($size['width']) && (int) $size['width'] <= $max_width) {
+            $candidates[(int) $size['width']] = $webp[$name];
+        }
+    }
+
+    if ($candidates === []) {
+        return '';
+    }
+
+    ksort($candidates);
+    $parts = [];
+    foreach ($candidates as $width => $url) {
+        $parts[] = $url . ' ' . $width . 'w';
+    }
+    return implode(', ', $parts);
+}
+
+/**
+ * Resolves an attachment URL to a full responsive image asset.
+ * If the URL is external (YouTube poster, CDN), it stays a single image.
+ */
+function akrapro_image_asset($attachment_id, $fallback_url, string $size = 'large', string $sizes_attr = ''): array
+{
+    $url = akrapro_clean_url($fallback_url);
+    $id = (int) $attachment_id;
+    if ($id <= 0 && $url !== '') {
+        $id = (int) attachment_url_to_postid($url);
+    }
+
+    if ($id <= 0) {
+        return [
+            'id' => 0,
+            'src' => $url,
+            'srcSet' => $url,
+            'webpSrcSet' => '',
+            'sizes' => $sizes_attr,
+            'width' => 0,
+            'height' => 0,
+            'alt' => '',
+        ];
+    }
+
+    $src = (string) wp_get_attachment_image_url($id, $size);
+    if ($src === '') {
+        $src = $url;
+    }
+
+    $srcset = (string) wp_get_attachment_image_srcset($id, $size);
+    if ($srcset === '') {
+        $srcset = $src;
+    }
+
+    $sizes = $sizes_attr !== '' ? $sizes_attr : (string) wp_get_attachment_image_sizes($id, $size);
+    $metadata = wp_get_attachment_metadata($id);
+    $metadata = is_array($metadata) ? $metadata : [];
+    $webp = get_post_meta($id, '_akrapro_webp', true);
+    $webp = is_array($webp) ? $webp : [];
+
+    // Backfill older uploads progressively: at most ~8 seconds per request so
+    // saving a large content form cannot hit the PHP execution limit.
+    if ($webp === []) {
+        static $deadline = null;
+        if ($deadline === null) {
+            $deadline = microtime(true) + 8.0;
+        }
+        if (microtime(true) < $deadline && !get_post_meta($id, '_akrapro_webp_attempted', true)) {
+            $webp = akrapro_generate_webp($metadata, $id);
+            update_post_meta($id, '_akrapro_webp_attempted', 1);
+        }
+    }
+
+    return [
+        'id' => $id,
+        'src' => $src,
+        'srcSet' => $srcset,
+        'webpSrcSet' => akrapro_webp_srcset($webp, $metadata),
+        'sizes' => $sizes,
+        'width' => (int) ($metadata['width'] ?? 0),
+        'height' => (int) ($metadata['height'] ?? 0),
+        'alt' => (string) get_post_meta($id, '_wp_attachment_image_alt', true),
+    ];
+}
+
+/** True when the image URL is one of the srcset candidates. */
+function akrapro_srcset_contains(string $srcset, string $url): bool
+{
+    if ($srcset === '' || $url === '') {
+        return false;
+    }
+    foreach (explode(',', $srcset) as $part) {
+        $candidate = trim(explode(' ', trim($part))[0]);
+        if ($candidate !== '' && $candidate === $url) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Maps asset data to content keys (hero: '', services: 'image', posters: 'poster'). */
+function akrapro_image_fields(array $asset, string $prefix = ''): array
+{
+    $id_key = $prefix === '' ? 'id' : $prefix . 'Id';
+    $srcset_key = $prefix === '' ? 'srcSet' : $prefix . 'SrcSet';
+    $webp_key = $prefix === '' ? 'webpSrcSet' : $prefix . 'WebpSrcSet';
+    $sizes_key = $prefix === '' ? 'sizes' : $prefix . 'Sizes';
+    $width_key = $prefix === '' ? 'width' : $prefix . 'Width';
+    $height_key = $prefix === '' ? 'height' : $prefix . 'Height';
+
+    return [
+        $id_key => (int) ($asset['id'] ?? 0),
+        $srcset_key => (string) ($asset['srcSet'] ?? ''),
+        $webp_key => (string) ($asset['webpSrcSet'] ?? ''),
+        $sizes_key => (string) ($asset['sizes'] ?? ''),
+        $width_key => (int) ($asset['width'] ?? 0),
+        $height_key => (int) ($asset['height'] ?? 0),
+    ];
+}
+
+// ---------------------------------------------------------------------------
 // Saving the form
 // ---------------------------------------------------------------------------
 
@@ -221,17 +454,32 @@ function akrapro_build_from_post(): array
     if (isset($post['hero']['image'])) {
         $image = is_array($hero['image'] ?? null) ? $hero['image'] : [];
         $src = akrapro_clean_url($post['hero']['image']['src'] ?? '');
-        if ($src !== '') {
-            $image['src'] = $src;
-            $srcSet = akrapro_clean_url($post['hero']['image']['srcSet'] ?? '');
-            $image['srcSet'] = $srcSet !== '' ? $srcSet : $src;
+        $attachment_id = (int) ($post['hero']['image']['id'] ?? 0);
+        $legacy_srcset = sanitize_text_field($post['hero']['image']['srcSet'] ?? '');
+        $asset = null;
+
+        if ($src !== '' || $attachment_id > 0) {
+            $asset = akrapro_image_asset($attachment_id, $src, '2048x2048', '100vw');
+            if ($asset['id'] === 0 && $legacy_srcset !== '' && akrapro_srcset_contains($legacy_srcset, $asset['src'])) {
+                $asset['srcSet'] = $legacy_srcset;
+            }
+            $image = array_merge($image, [
+                'id' => $asset['id'],
+                'src' => $asset['src'],
+                'srcSet' => $asset['srcSet'],
+                'webpSrcSet' => $asset['webpSrcSet'],
+                'sizes' => '100vw',
+                'width' => $asset['width'],
+                'height' => $asset['height'],
+            ]);
         }
+
         if (isset($post['hero']['image']['alt'])) {
             $image['alt'] = sanitize_text_field($post['hero']['image']['alt']);
+        } elseif ($asset && empty($image['alt'])) {
+            $image['alt'] = $asset['alt'];
         }
-        if (empty($image['sizes'])) {
-            $image['sizes'] = '100vw';
-        }
+
         $hero['image'] = $image;
     }
     if (isset($post['hero']['facts'])) {
@@ -262,15 +510,22 @@ function akrapro_build_from_post(): array
                 ];
             }
             $id = sanitize_key($row['id'] ?? '');
-            $groups[] = [
+            $asset = akrapro_image_asset(
+                $row['imageId'] ?? 0,
+                $row['image'] ?? '',
+                'large',
+                '(min-width: 1024px) 48vw, 100vw'
+            );
+            $groups[] = array_merge([
                 'id' => $id !== '' ? $id : 'group-' . (count($groups) + 1),
                 'index' => sprintf('%02d', count($groups) + 1),
                 'tag' => sanitize_text_field($row['tag'] ?? ''),
                 'title' => $title,
                 'summary' => sanitize_text_field($row['summary'] ?? ''),
-                'image' => akrapro_clean_url($row['image'] ?? ''),
+                'image' => $asset['src'],
+                'imageAlt' => sanitize_text_field($row['imageAlt'] ?? '') ?: $asset['alt'],
                 'items' => $items,
-            ];
+            ], akrapro_image_fields($asset, 'image'));
         }
         if ($groups !== []) {
             $data['services'] = $groups;
@@ -284,25 +539,26 @@ function akrapro_build_from_post(): array
             if (!is_array($row)) {
                 continue;
             }
-            $src = akrapro_clean_url($row['src'] ?? '');
-            if ($src === '') {
+            $asset = akrapro_image_asset($row['id'] ?? 0, $row['src'] ?? '', 'large');
+            if ($asset['id'] === 0 && !empty($row['srcSet']) && akrapro_srcset_contains((string) $row['srcSet'], $asset['src'])) {
+                $asset['srcSet'] = sanitize_text_field($row['srcSet']);
+            }
+            if ($asset['src'] === '') {
                 continue;
             }
-            $srcSet = akrapro_clean_url($row['srcSet'] ?? '');
             $size = (string) ($row['size'] ?? '');
             if (!in_array($size, ['lg:col-span-4', 'lg:col-span-5', 'lg:col-span-7'], true)) {
                 $size = 'lg:col-span-5';
             }
-            $works[] = [
+            $works[] = array_merge([
                 'index' => sprintf('%02d', count($works) + 1),
-                'src' => $src,
-                'srcSet' => $srcSet !== '' ? $srcSet : $src,
-                'alt' => sanitize_text_field($row['alt'] ?? ''),
+                'src' => $asset['src'],
+                'alt' => sanitize_text_field($row['alt'] ?? '') ?: $asset['alt'],
                 'tag' => sanitize_text_field($row['tag'] ?? ''),
                 'title' => sanitize_text_field($row['title'] ?? ''),
                 'meta' => sanitize_text_field($row['meta'] ?? ''),
                 'size' => $size,
-            ];
+            ], akrapro_image_fields($asset));
         }
         if ($works !== []) {
             $data['works'] = $works;
@@ -327,7 +583,13 @@ function akrapro_build_from_post(): array
             $featured['title'] = sanitize_text_field($post['media']['featured']['title'] ?? '');
             $featured['note'] = sanitize_text_field($post['media']['featured']['note'] ?? '');
             $poster = akrapro_clean_url($post['media']['featured']['poster'] ?? '');
-            $featured['poster'] = $poster !== '' ? $poster : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+            $poster_id = (int) ($post['media']['featured']['posterId'] ?? 0);
+            $poster = $poster !== '' ? $poster : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+            $asset = akrapro_image_asset($poster_id, $poster, 'large', '100vw');
+            $featured = array_merge($featured, [
+                'poster' => $asset['src'],
+                'posterAlt' => $featured['title'],
+            ], akrapro_image_fields($asset, 'poster'));
             $media['featured'] = $featured;
         }
     }
@@ -339,12 +601,16 @@ function akrapro_build_from_post(): array
                 continue;
             }
             $poster = akrapro_clean_url($row['poster'] ?? '');
-            $episodes[] = [
+            $poster_id = (int) ($row['posterId'] ?? 0);
+            $poster = $poster !== '' ? $poster : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+            $asset = akrapro_image_asset($poster_id, $poster, 'large', '(min-width: 1024px) 33vw, 50vw');
+            $episodes[] = array_merge([
                 'id' => $id,
                 'title' => sanitize_text_field($row['title'] ?? ''),
                 'note' => sanitize_text_field($row['note'] ?? ''),
-                'poster' => $poster !== '' ? $poster : 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg',
-            ];
+                'poster' => $asset['src'],
+                'posterAlt' => sanitize_text_field($row['title'] ?? ''),
+            ], akrapro_image_fields($asset, 'poster'));
         }
         $media['episodes'] = $episodes;
     }
@@ -362,8 +628,14 @@ function akrapro_build_from_post(): array
     }
     if (isset($post['school']['image'])) {
         $image = akrapro_clean_url($post['school']['image']);
-        if ($image !== '') {
-            $school['image'] = $image;
+        $image_id = (int) ($post['school']['imageId'] ?? 0);
+        if ($image !== '' || $image_id > 0) {
+            $asset = akrapro_image_asset($image_id, $image, 'full', '100vw');
+            $school['image'] = $asset['src'];
+            $school = array_merge($school, akrapro_image_fields($asset, 'image'));
+            if (!empty($asset['alt']) && empty($school['alt'])) {
+                $school['alt'] = $asset['alt'];
+            }
         }
     }
     if (isset($post['school']['courses']) && is_array($post['school']['courses'])) {
@@ -376,14 +648,20 @@ function akrapro_build_from_post(): array
             if ($title === '') {
                 continue;
             }
-            $courses[] = [
+            $asset = akrapro_image_asset(
+                $row['imageId'] ?? 0,
+                $row['image'] ?? '',
+                'large',
+                '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
+            );
+            $courses[] = array_merge([
                 'index' => sprintf('%02d', count($courses) + 1),
                 'title' => $title,
-                'image' => akrapro_clean_url($row['image'] ?? ''),
+                'image' => $asset['src'],
                 'price' => sanitize_text_field($row['price'] ?? ''),
                 'duration' => sanitize_text_field($row['duration'] ?? ''),
                 'points' => akrapro_lines($row['points'] ?? ''),
-            ];
+            ], akrapro_image_fields($asset, 'image'));
         }
         if ($courses !== []) {
             $school['courses'] = $courses;
@@ -613,17 +891,17 @@ function akrapro_field_select(string $base, string $rel, string $label, $value, 
     echo '</select></p>';
 }
 
-function akrapro_field_image(string $base, string $rel, string $label, $value, string $hint = '', string $sync = '', $syncValue = ''): void
+function akrapro_field_image(string $base, string $rel, string $label, $value, string $hint = '', string $idRel = '', $idValue = 0): void
 {
     $value = (string) $value;
     echo '<div class="akr-field akr-field-image"><label>' . esc_html($label) . '</label>';
-    echo '<input type="text" class="regular-text akr-url" ' . akrapro_attr($base, $rel) . ' value="' . esc_attr($value) . '"> ';
-    echo '<button type="button" class="button akr-media" data-rel="' . esc_attr($rel) . '"' . ($sync !== '' ? ' data-sync="' . esc_attr($sync) . '"' : '') . '>Выбрать из медиатеки</button>';
+    echo '<input type="text" class="regular-text akr-url" ' . akrapro_attr($base, $rel) . ' data-id-rel="' . esc_attr($idRel) . '" value="' . esc_attr($value) . '"> ';
+    echo '<button type="button" class="button akr-media" data-rel="' . esc_attr($rel) . '"' . ($idRel !== '' ? ' data-id-rel="' . esc_attr($idRel) . '"' : '') . '>Выбрать из медиатеки</button>';
     if ($hint !== '') {
         echo '<span class="description">' . esc_html($hint) . '</span>';
     }
-    if ($sync !== '') {
-        echo '<input type="hidden" ' . akrapro_attr($base, $sync) . ' value="' . esc_attr((string) $syncValue) . '">';
+    if ($idRel !== '') {
+        echo '<input type="hidden" ' . akrapro_attr($base, $idRel) . ' value="' . esc_attr((string) $idValue) . '">';
     }
     echo '<img class="akr-preview" src="' . esc_url($value) . '" alt=""' . ($value === '' ? ' style="display:none"' : '') . '>';
     echo '</div>';
@@ -707,7 +985,8 @@ function akrapro_content_render_page(): void
     akrapro_field_text('akrapro', 'hero.secondary', 'Кнопка 2', $hero['secondary'] ?? '');
     akrapro_field_text('akrapro', 'hero.note', 'Подпись под кнопками', $hero['note'] ?? '');
     $heroImage = is_array($hero['image'] ?? null) ? $hero['image'] : [];
-    akrapro_field_image('akrapro', 'hero.image.src', 'Картинка', $heroImage['src'] ?? '', 'При замене обновляется и srcSet.', 'hero.image.srcSet', $heroImage['srcSet'] ?? '');
+    akrapro_field_image('akrapro', 'hero.image.src', 'Картинка', $heroImage['src'] ?? '', 'JPEG/PNG или WebP. Для hero лучше 1920×1080. WebP создаётся автоматически.', 'hero.image.id', $heroImage['id'] ?? 0);
+    echo '<input type="hidden" ' . akrapro_attr('akrapro', 'hero.image.srcSet') . ' value="' . esc_attr($heroImage['srcSet'] ?? '') . '">';
     akrapro_field_text('akrapro', 'hero.image.alt', 'Описание картинки', $heroImage['alt'] ?? '');
 
     akrapro_rep_open('hero.facts', 'Цифры на первом экране', 'Добавить цифру');
@@ -738,7 +1017,8 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'tag', 'Категория', $group['tag'] ?? '');
         akrapro_field_text($base, 'title', 'Название группы', $group['title'] ?? '');
         akrapro_field_text($base, 'summary', 'Короткое описание', $group['summary'] ?? '');
-        akrapro_field_image($base, 'image', 'Картинка', $group['image'] ?? '');
+        akrapro_field_image($base, 'image', 'Картинка', $group['image'] ?? '', 'WebP создаётся автоматически.', 'imageId', $group['imageId'] ?? 0);
+        akrapro_field_text($base, 'imageAlt', 'Описание фото', $group['imageAlt'] ?? '');
 
         akrapro_rep_open('items', 'Позиции и цены', 'Добавить позицию');
         foreach ((array) ($group['items'] ?? []) as $j => $item) {
@@ -760,7 +1040,8 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'tag', 'Категория', '');
         akrapro_field_text($base, 'title', 'Название группы', '');
         akrapro_field_text($base, 'summary', 'Короткое описание', '');
-        akrapro_field_image($base, 'image', 'Картинка', '');
+        akrapro_field_image($base, 'image', 'Картинка', '', '', 'imageId', 0);
+        akrapro_field_text($base, 'imageAlt', 'Описание фото', '');
         akrapro_rep_open('items', 'Позиции и цены', 'Добавить позицию');
         akrapro_rep_template('Позиция', static function (string $itemBase): void {
             akrapro_field_text($itemBase, 'name', 'Название', '');
@@ -775,7 +1056,8 @@ function akrapro_content_render_page(): void
     foreach ((array) ($data['works'] ?? []) as $i => $work) {
         $base = 'akrapro[works][' . $i . ']';
         akrapro_item_open('Работа ' . ($i + 1));
-        akrapro_field_image($base, 'src', 'Фото', $work['src'] ?? '', '', 'srcSet', $work['srcSet'] ?? '');
+        akrapro_field_image($base, 'src', 'Фото', $work['src'] ?? '', 'WebP создаётся автоматически.', 'id', $work['id'] ?? 0);
+        echo '<input type="hidden" ' . akrapro_attr($base, 'srcSet') . ' value="' . esc_attr($work['srcSet'] ?? '') . '">';
         akrapro_field_text($base, 'title', 'Название', $work['title'] ?? '');
         akrapro_field_text($base, 'tag', 'Категория', $work['tag'] ?? '');
         akrapro_field_text($base, 'meta', 'Подпись', $work['meta'] ?? '');
@@ -788,7 +1070,8 @@ function akrapro_content_render_page(): void
         akrapro_item_close();
     }
     akrapro_rep_template('Работа', static function (string $base): void {
-        akrapro_field_image($base, 'src', 'Фото', '', '', 'srcSet', '');
+        akrapro_field_image($base, 'src', 'Фото', '', 'WebP создаётся автоматически.', 'id', 0);
+        echo '<input type="hidden" ' . akrapro_attr($base, 'srcSet') . ' value="">';
         akrapro_field_text($base, 'title', 'Название', '');
         akrapro_field_text($base, 'tag', 'Категория', '');
         akrapro_field_text($base, 'meta', 'Подпись', '');
@@ -811,7 +1094,7 @@ function akrapro_content_render_page(): void
     akrapro_field_text('akrapro', 'media.featured.url', 'Ссылка YouTube или ID', $featured['id'] ?? '');
     akrapro_field_text('akrapro', 'media.featured.title', 'Название', $featured['title'] ?? '');
     akrapro_field_text('akrapro', 'media.featured.note', 'Подпись', $featured['note'] ?? '');
-    akrapro_field_image('akrapro', 'media.featured.poster', 'Обложка', $featured['poster'] ?? '', 'Пусто — возьмётся обложка YouTube.');
+    akrapro_field_image('akrapro', 'media.featured.poster', 'Обложка', $featured['poster'] ?? '', 'Пусто — возьмётся обложка YouTube. WebP создаётся автоматически.', 'posterId', $featured['posterId'] ?? 0);
 
     akrapro_rep_open('media.episodes', 'Ролики в ленте', 'Добавить ролик');
     foreach ((array) ($media['episodes'] ?? []) as $i => $episode) {
@@ -820,14 +1103,14 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'url', 'Ссылка YouTube или ID', $episode['id'] ?? '');
         akrapro_field_text($base, 'title', 'Название', $episode['title'] ?? '');
         akrapro_field_text($base, 'note', 'Подпись', $episode['note'] ?? '');
-        akrapro_field_image($base, 'poster', 'Обложка', $episode['poster'] ?? '');
+        akrapro_field_image($base, 'poster', 'Обложка', $episode['poster'] ?? '', '', 'posterId', $episode['posterId'] ?? 0);
         akrapro_item_close();
     }
     akrapro_rep_template('Ролик', static function (string $base): void {
         akrapro_field_text($base, 'url', 'Ссылка YouTube или ID', '');
         akrapro_field_text($base, 'title', 'Название', '');
         akrapro_field_text($base, 'note', 'Подпись', '');
-        akrapro_field_image($base, 'poster', 'Обложка', '');
+        akrapro_field_image($base, 'poster', 'Обложка', '', '', 'posterId', 0);
     }, 'Добавить ролик');
     echo '</div>';
 
@@ -836,7 +1119,7 @@ function akrapro_content_render_page(): void
     akrapro_field_text('akrapro', 'school.eyebrow', 'Надзаголовок', $school['eyebrow'] ?? '');
     akrapro_field_lines('akrapro', 'school.title', 'Заголовок', $school['title'] ?? []);
     akrapro_field_textarea('akrapro', 'school.lead', 'Описание', $school['lead'] ?? '');
-    akrapro_field_image('akrapro', 'school.image', 'Картинка блока', $school['image'] ?? '');
+    akrapro_field_image('akrapro', 'school.image', 'Картинка блока', $school['image'] ?? '', 'WebP создаётся автоматически.', 'imageId', $school['imageId'] ?? 0);
     akrapro_field_text('akrapro', 'school.alt', 'Описание картинки', $school['alt'] ?? '');
 
     akrapro_rep_open('school.courses', 'Курсы', 'Добавить курс');
@@ -846,7 +1129,7 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'title', 'Название курса', $course['title'] ?? '');
         akrapro_field_text($base, 'price', 'Цена', $course['price'] ?? '');
         akrapro_field_text($base, 'duration', 'Длительность', $course['duration'] ?? '');
-        akrapro_field_image($base, 'image', 'Фото курса', $course['image'] ?? '');
+        akrapro_field_image($base, 'image', 'Фото курса', $course['image'] ?? '', 'WebP создаётся автоматически.', 'imageId', $course['imageId'] ?? 0);
         akrapro_field_lines($base, 'points', 'Что входит (строка = пункт)', $course['points'] ?? []);
         akrapro_item_close();
     }
@@ -854,7 +1137,7 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'title', 'Название курса', '');
         akrapro_field_text($base, 'price', 'Цена', '');
         akrapro_field_text($base, 'duration', 'Длительность', '');
-        akrapro_field_image($base, 'image', 'Фото курса', '');
+        akrapro_field_image($base, 'image', 'Фото курса', '', 'WebP создаётся автоматически.', 'imageId', 0);
         akrapro_field_lines($base, 'points', 'Что входит (строка = пункт)', []);
     }, 'Добавить курс');
     echo '</div>';
@@ -885,6 +1168,17 @@ function akrapro_content_render_page(): void
     // Deploy settings
     echo '<div class="akr-section"><h2>Деплой</h2>';
     echo '<p class="description">Если форма не сохраняется, задайте константы <code>AKRAPRO_DEPLOY_WEBHOOK</code> и <code>AKRAPRO_DEPLOY_TOKEN</code> в <code>wp-config.php</code> — они важнее полей ниже.</p>';
+
+    $deploy_webhook = defined('AKRAPRO_DEPLOY_WEBHOOK')
+        ? (string) AKRAPRO_DEPLOY_WEBHOOK
+        : (string) get_option(AKRAPRO_WEBHOOK_OPTION, '');
+
+    if ($deploy_webhook === '') {
+        echo '<div class="notice notice-warning inline"><p><strong>Автодеплой не настроен.</strong> Изменения уйдут на сайт только после ручного запуска GitHub Actions или по расписанию.</p></div>';
+    } else {
+        echo '<p class="description">Текущий webhook: <code>' . esc_html($deploy_webhook) . '</code></p>';
+    }
+
     echo '<form method="post" action="options.php">';
     settings_fields('akrapro_deploy');
     echo '<p class="akr-field"><label>Deploy webhook</label>';
@@ -892,9 +1186,35 @@ function akrapro_content_render_page(): void
     echo '<span class="description">Необязательно. Вызывается после сохранения контента.</span></p>';
     echo '<p class="akr-field"><label>Токен webhook</label>';
     echo '<input type="text" class="regular-text" name="' . esc_attr(AKRAPRO_WEBHOOK_TOKEN_OPTION) . '" value="' . esc_attr((string) get_option(AKRAPRO_WEBHOOK_TOKEN_OPTION, '')) . '">';
-    echo '<span class="description">Для GitHub: personal access token с правом contents: write. Уходит в заголовке Authorization.</span></p>';
+    echo '<span class="description">Для GitHub: fine-grained token с правом <code>Contents: Read and write</code>. Уходит в заголовке Authorization.</span></p>';
     submit_button('Сохранить деплой');
-    echo '</form></div>';
+    echo '</form>';
+
+    echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:10px">';
+    wp_nonce_field('akrapro_test_deploy');
+    echo '<input type="hidden" name="action" value="akrapro_test_deploy">';
+    submit_button('Проверить вебхук и запустить деплой', 'secondary', 'submit', false);
+    echo '</form>';
+
+    $status = get_option(AKRAPRO_DEPLOY_STATUS_OPTION, []);
+    if (is_array($status) && !empty($status['time'])) {
+        $code = (int) ($status['code'] ?? 0);
+        $ok = $code >= 200 && $code < 300;
+        $attempts = (int) ($status['attempts'] ?? 1);
+        echo '<p class="description" style="margin-top:10px"><strong>Последний запуск:</strong> ' .
+            esc_html(wp_date('d.m.Y H:i', (int) $status['time'])) .
+            ' — ' . ($ok ? 'успешно' : 'ошибка') .
+            ($code > 0 ? ' (HTTP ' . $code . ')' : '') .
+            ($attempts > 1 ? ', попыток: ' . $attempts : '') .
+            '</p>';
+        $message = (string) ($status['message'] ?? '');
+        if ($message !== '') {
+            echo '<p class="description" style="max-width:720px;overflow-wrap:anywhere">' . esc_html($message) . '</p>';
+        }
+    }
+
+    echo '<p class="description">Вебхук — основной триггер. Расписание GitHub может задерживаться, поэтому после сохранения проверьте, что запуск появился в Actions.</p>';
+    echo '</div>';
 
     // Advanced JSON
     echo '<div class="akr-section akr-advanced">';
@@ -916,33 +1236,111 @@ function akrapro_content_render_page(): void
 // Deploy webhook
 // ---------------------------------------------------------------------------
 
+function akrapro_dispatch_deploy(): array
+{
+    $webhook = defined('AKRAPRO_DEPLOY_WEBHOOK')
+        ? (string) AKRAPRO_DEPLOY_WEBHOOK
+        : esc_url_raw((string) get_option(AKRAPRO_WEBHOOK_OPTION, ''));
+
+    if ($webhook === '') {
+        return ['code' => 0, 'message' => 'Webhook не настроен'];
+    }
+
+    $headers = [
+        'Content-Type' => 'application/json',
+        'Accept' => 'application/vnd.github+json',
+        'User-Agent' => 'Akrapro-WordPress/1.0',
+    ];
+
+    $token = defined('AKRAPRO_DEPLOY_TOKEN')
+        ? (string) AKRAPRO_DEPLOY_TOKEN
+        : (string) get_option(AKRAPRO_WEBHOOK_TOKEN_OPTION, '');
+    if ($token !== '') {
+        $headers['Authorization'] = 'Bearer ' . $token;
+    }
+
+    $response = wp_remote_post($webhook, [
+        'timeout' => 10,
+        'blocking' => true,
+        'headers' => $headers,
+        'body' => wp_json_encode([
+            'event_type' => 'content-updated',
+            'client_payload' => [
+                'source' => 'akrapro-wordpress',
+            ],
+        ]),
+    ]);
+
+    if (is_wp_error($response)) {
+        return ['code' => 0, 'message' => $response->get_error_message()];
+    }
+
+    $code = (int) wp_remote_retrieve_response_code($response);
+    $body = trim((string) wp_remote_retrieve_body($response));
+    if ($body === '') {
+        $body = $code >= 200 && $code < 300 ? 'Запрос принят GitHub' : 'Пустой ответ';
+    }
+
+    return ['code' => $code, 'message' => substr($body, 0, 300)];
+}
+
 function akrapro_content_trigger_deploy($old_value, $value): void
 {
     if ($old_value === $value) {
         return;
     }
 
-    $webhook = defined('AKRAPRO_DEPLOY_WEBHOOK')
-        ? (string) AKRAPRO_DEPLOY_WEBHOOK
-        : esc_url_raw((string) get_option(AKRAPRO_WEBHOOK_OPTION, ''));
-    if (!$webhook) {
-        return;
+    $result = akrapro_dispatch_deploy();
+    $attempts = 1;
+
+    // GitHub can briefly return 5xx / drop the connection. One retry is enough.
+    if ($result['code'] === 0 || $result['code'] >= 500) {
+        $result = akrapro_dispatch_deploy();
+        $attempts = 2;
     }
 
-    $headers = ['Content-Type' => 'application/json'];
-    $token = defined('AKRAPRO_DEPLOY_TOKEN')
-        ? (string) AKRAPRO_DEPLOY_TOKEN
-        : (string) get_option(AKRAPRO_WEBHOOK_TOKEN_OPTION, '');
-    if ($token !== '') {
-        $headers['Authorization'] = 'Bearer ' . $token;
-        $headers['Accept'] = 'application/vnd.github+json';
-    }
-
-    wp_remote_post($webhook, [
-        'timeout' => 5,
-        'blocking' => false,
-        'headers' => $headers,
-        'body' => wp_json_encode(['event_type' => 'content-updated', 'source' => 'akrapro-wordpress']),
-    ]);
+    update_option(
+        AKRAPRO_DEPLOY_STATUS_OPTION,
+        [
+            'time' => time(),
+            'code' => $result['code'],
+            'message' => $result['message'],
+            'attempts' => $attempts,
+        ],
+        false
+    );
 }
 add_action('update_option_' . AKRAPRO_CONTENT_OPTION, 'akrapro_content_trigger_deploy', 10, 2);
+
+function akrapro_test_deploy(): void
+{
+    if (!current_user_can('manage_options')) {
+        wp_die('Недостаточно прав');
+    }
+
+    check_admin_referer('akrapro_test_deploy');
+
+    $result = akrapro_dispatch_deploy();
+    update_option(
+        AKRAPRO_DEPLOY_STATUS_OPTION,
+        [
+            'time' => time(),
+            'code' => $result['code'],
+            'message' => $result['message'],
+            'attempts' => 1,
+        ],
+        false
+    );
+
+    wp_safe_redirect(
+        add_query_arg(
+            [
+                'page' => 'akrapro-content',
+                'akrapro_deploy_test' => $result['code'] >= 200 && $result['code'] < 300 ? 'ok' : 'fail',
+            ],
+            admin_url('options-general.php')
+        )
+    );
+    exit;
+}
+add_action('admin_post_akrapro_test_deploy', 'akrapro_test_deploy');

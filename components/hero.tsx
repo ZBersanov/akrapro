@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { hero } from "@/lib/content";
 import { Counter } from "./counter";
 import { ArrowDown, ArrowUpRight } from "./icons";
+import { MediaImage } from "./media-image";
 import { MaskLine } from "./reveal";
 
 export function Hero() {
@@ -29,15 +30,11 @@ export function Hero() {
         className="absolute inset-0"
         style={mounted && !reduce ? { y: imgY } : undefined}
       >
-        <img
-          src={hero.image.src}
-          srcSet={hero.image.srcSet}
-          sizes={hero.image.sizes}
+        <MediaImage
+          image={hero.image}
           alt={hero.image.alt}
-          width={1280}
-          height={853}
-          fetchPriority="high"
-          decoding="async"
+          sizes="100vw"
+          priority
           className="hero-zoom h-full w-full object-cover object-[66%_center] sm:object-[62%_center]"
         />
         <div

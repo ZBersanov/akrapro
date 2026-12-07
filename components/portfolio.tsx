@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { works, type Work } from "@/lib/content";
 import { pluralRu } from "@/lib/plural";
 import { ArrowRight, ArrowUpRight, Grid } from "./icons";
+import { MediaImage } from "./media-image";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -46,13 +47,16 @@ function WorkCard({
         className
       )}
     >
-      <img
-        src={work.src}
-        srcSet={work.srcSet}
+      <MediaImage
+        image={{
+          src: work.src,
+          srcSet: work.srcSet,
+          webpSrcSet: work.webpSrcSet,
+          width: work.width,
+          height: work.height,
+          alt: work.alt,
+        }}
         sizes={sizes}
-        alt={work.alt}
-        loading="lazy"
-        decoding="async"
         className="img-cover absolute inset-0"
       />
       <span
@@ -284,13 +288,16 @@ export function Portfolio() {
                         aria-label={`${work.title} — открыть`}
                         className="group relative block aspect-[4/5] overflow-hidden rounded-[16px] text-left"
                       >
-                        <img
-                          src={work.src}
-                          srcSet={work.srcSet}
-                          sizes="50vw"
-                          alt={work.alt}
-                          loading="lazy"
-                          decoding="async"
+                        <MediaImage
+                          image={{
+                            src: work.src,
+                            srcSet: work.srcSet,
+                            webpSrcSet: work.webpSrcSet,
+                            width: work.width,
+                            height: work.height,
+                            alt: work.alt,
+                          }}
+                          sizes="(min-width: 768px) 25vw, 50vw"
                           className="img-cover absolute inset-0"
                         />
                         <span
@@ -360,15 +367,27 @@ export function Portfolio() {
                 </div>
 
                 <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4 sm:px-8">
-                  <motion.img
+                  <motion.div
                     key={current.index}
-                    src={current.src}
-                    alt={current.alt}
                     initial={{ opacity: 0, scale: 0.99 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.45, ease: EASE }}
-                    className="max-h-full max-w-full rounded-[16px] object-contain"
-                  />
+                    className="flex min-h-0 max-h-full max-w-full items-center justify-center"
+                  >
+                    <MediaImage
+                      image={{
+                        src: current.src,
+                        srcSet: current.srcSet,
+                        webpSrcSet: current.webpSrcSet,
+                        width: current.width,
+                        height: current.height,
+                        alt: current.alt,
+                      }}
+                      sizes="100vw"
+                      priority
+                      className="max-h-full max-w-full rounded-[16px] object-contain"
+                    />
+                  </motion.div>
 
                   <button
                     type="button"

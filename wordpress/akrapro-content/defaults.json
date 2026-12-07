@@ -50,8 +50,11 @@
     "image": {
       "src": "/images/work/w15-1280.webp",
       "srcSet": "/images/work/w15-900.webp 900w, /images/work/w15-1280.webp 1280w",
-      "alt": "Чёрный седан в свете ламп детейлинг-студии Akrapro",
-      "sizes": "100vw"
+      "webpSrcSet": "",
+      "sizes": "100vw",
+      "width": 1280,
+      "height": 853,
+      "alt": "Чёрный седан в свете ламп детейлинг-студии Akrapro"
     },
     "note": "Mercedes-Benz CLS · полировка и защита",
     "facts": [
@@ -298,7 +301,13 @@
       "id": "YOMdyd_2fzU",
       "title": "Как убрать шагрень с кузова",
       "note": "Технология",
-      "poster": "/images/media/YOMdyd_2fzU-max.jpg"
+      "poster": "/images/media/YOMdyd_2fzU-max.jpg",
+      "posterSrcSet": "",
+      "posterWebpSrcSet": "",
+      "posterSizes": "",
+      "posterWidth": 0,
+      "posterHeight": 0,
+      "posterAlt": ""
     },
     "episodes": [
       {
@@ -335,6 +344,11 @@
     ],
     "lead": "Практика на реальных автомобилях, разбор материалов и поддержка после обучения. От базового курса до оклейки плёнкой.",
     "image": "/images/school/poster1-359.webp",
+    "imageSrcSet": "",
+    "imageWebpSrcSet": "",
+    "imageSizes": "",
+    "imageWidth": 0,
+    "imageHeight": 0,
     "alt": "Практическое занятие в школе детейлинга Akrapro",
     "courses": [
       {

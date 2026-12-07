@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { MediaImage, type MediaImageAsset } from "./media-image";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -23,7 +24,7 @@ export function DetailDialog({
   eyebrow: string;
   title: string;
   description: string;
-  image: string;
+  image: MediaImageAsset;
   imageAlt: string;
   imageTag?: string;
   children: ReactNode;
@@ -142,11 +143,11 @@ export function DetailDialog({
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-[0.8fr_1.2fr] sm:overflow-hidden">
                 <div className="relative h-[210px] shrink-0 overflow-hidden sm:h-auto sm:min-h-[560px]">
-                  <img
-                    src={image}
+                  <MediaImage
+                    image={image}
                     alt={imageAlt}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(min-width: 640px) 40vw, 100vw"
+                    priority
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#111113] via-transparent to-transparent sm:bg-gradient-to-t sm:from-[#111113]/90 sm:via-transparent sm:to-black/20" />

@@ -4,7 +4,7 @@ Tags: headless, cms, rest-api, content
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,13 @@ wp:pull`). Saving content can trigger a deploy webhook.
 5. Set `WP_API_URL` and `WP_API_TOKEN` in the Next.js `.env.local`.
 
 == Changelog ==
+
+= 1.2.0 =
+* WebP generation for uploaded JPEG/PNG (original + all generated sizes).
+* Responsive image data in JSON: srcSet, sizes, width/height, webpSrcSet.
+* Media picker stores the attachment ID, so replacing a photo cannot keep the old srcset.
+* Deploy webhook is now blocking, reports the HTTP status and retries transient failures.
+* Added “Проверить вебхук и запустить деплой” button and last-run status.
 
 = 1.1.1 =
 * Deploy settings moved to their own option group so saving them cannot touch content.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { school, site, type Course } from "@/lib/content";
 import { ArrowUpRight, Check } from "./icons";
 import { DetailDialog } from "./detail-dialog";
+import { MediaImage } from "./media-image";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -30,11 +31,17 @@ export function School() {
                 className="group block w-full text-left"
               >
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-[22px] bg-card sm:rounded-[24px]">
-                  <img
-                    src={course.image}
+                  <MediaImage
+                    image={{
+                      src: course.image,
+                      srcSet: course.imageSrcSet,
+                      webpSrcSet: course.imageWebpSrcSet,
+                      sizes: course.imageSizes,
+                      width: course.imageWidth,
+                      height: course.imageHeight,
+                    }}
                     alt={course.title}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="h-full w-full object-cover brightness-[0.82] saturate-[0.9] transition-all duration-700 group-hover:scale-[1.04] group-hover:brightness-100"
                   />
                   <span
@@ -74,7 +81,14 @@ export function School() {
         eyebrow="Курс школы"
         title={active?.title ?? ""}
         description="Практический курс школы Akrapro: работа на реальных автомобилях, разбор материалов и поддержка наставников."
-        image={active?.image ?? school.courses[0].image}
+        image={{
+          src: active?.image ?? school.courses[0].image,
+          srcSet: active?.imageSrcSet ?? school.courses[0].imageSrcSet,
+          webpSrcSet: active?.imageWebpSrcSet ?? school.courses[0].imageWebpSrcSet,
+          sizes: active?.imageSizes ?? school.courses[0].imageSizes,
+          width: active?.imageWidth ?? school.courses[0].imageWidth,
+          height: active?.imageHeight ?? school.courses[0].imageHeight,
+        }}
         imageAlt={active?.title ?? school.alt}
         footer={
           active ? (

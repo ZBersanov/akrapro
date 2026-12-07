@@ -20,15 +20,16 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -54,12 +55,15 @@ jobs:
           fi
 
       - name: Build static site
+        id: build
         if: steps.changes.outputs.deploy == 'true'
         run: npm run build
 
       - name: Deploy to Handyhost over FTP
+        id: ftp
         if: steps.changes.outputs.deploy == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -68,9 +72,24 @@ jobs:
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
           dangerous-clean-slate: false
           log-level: standard
+          timeout: 180000
+
+      - name: Retry deploy to Handyhost over FTP
+        id: ftp-retry
+        if: steps.ftp.outcome == 'failure' && steps.changes.outputs.deploy == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          dangerous-clean-slate: false
+          log-level: standard
+          timeout: 180000
 
       - name: Remember pulled content
-        if: steps.changes.outputs.deploy == 'true'
+        if: steps.changes.outputs.deploy == 'true' && (steps.ftp.outcome == 'success' || steps.ftp-retry.outcome == 'success')
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"

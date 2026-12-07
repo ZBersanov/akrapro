@@ -41,8 +41,11 @@ const baseHero = {
   image: {
     src: "/images/work/w15-1280.webp",
     srcSet: "/images/work/w15-900.webp 900w, /images/work/w15-1280.webp 1280w",
-    alt: "Чёрный седан в свете ламп детейлинг-студии Akrapro",
+    webpSrcSet: "",
     sizes: "100vw",
+    width: 1280,
+    height: 853,
+    alt: "Чёрный седан в свете ламп детейлинг-студии Akrapro",
   },
   note: "Mercedes-Benz CLS · полировка и защита",
   facts: [
@@ -142,6 +145,12 @@ export type ServiceGroup = {
   title: string;
   summary: string;
   image: string;
+  imageSrcSet?: string;
+  imageWebpSrcSet?: string;
+  imageSizes?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
   items: ServiceItem[];
 };
 
@@ -210,6 +219,9 @@ export type Work = {
   index: string;
   src: string;
   srcSet: string;
+  webpSrcSet?: string;
+  width?: number;
+  height?: number;
   alt: string;
   tag: string;
   title: string;
@@ -300,7 +312,26 @@ const baseWorks: Work[] = [
   },
 ];
 
-const baseMedia = {
+export type MediaVideo = {
+  id: string;
+  title: string;
+  note: string;
+  poster: string;
+  posterSrcSet?: string;
+  posterWebpSrcSet?: string;
+  posterSizes?: string;
+  posterWidth?: number;
+  posterHeight?: number;
+  posterAlt?: string;
+};
+
+const baseMedia: {
+  eyebrow: string;
+  title: string[];
+  lead: string;
+  featured: MediaVideo;
+  episodes: MediaVideo[];
+} = {
   eyebrow: "Медиа",
   title: ["Смотрим, как это", "устроено изнутри"],
   lead:
@@ -310,6 +341,12 @@ const baseMedia = {
     title: "Как убрать шагрень с кузова",
     note: "Технология",
     poster: "/images/media/YOMdyd_2fzU-max.jpg",
+    posterSrcSet: "",
+    posterWebpSrcSet: "",
+    posterSizes: "",
+    posterWidth: 0,
+    posterHeight: 0,
+    posterAlt: "",
   },
   episodes: [
     {
@@ -347,6 +384,11 @@ export type Course = {
   price: string;
   duration: string;
   image: string;
+  imageSrcSet?: string;
+  imageWebpSrcSet?: string;
+  imageSizes?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   points: string[];
 };
 
@@ -357,6 +399,11 @@ const baseSchool = {
   lead:
     "Практика на реальных автомобилях, разбор материалов и поддержка после обучения. От базового курса до оклейки плёнкой.",
   image: "/images/school/poster1-359.webp",
+  imageSrcSet: "",
+  imageWebpSrcSet: "",
+  imageSizes: "",
+  imageWidth: 0,
+  imageHeight: 0,
   alt: "Практическое занятие в школе детейлинга Akrapro",
   courses: [
     {
@@ -431,7 +478,7 @@ const baseSchool = {
         "Советы по закупу инструмента",
       ],
     },
-  ] satisfies Course[],
+  ] as Course[],
 };
 
 const baseTrust = [
@@ -504,7 +551,34 @@ function mergeOverride<T>(base: T, override: unknown): T {
   return typeof override === typeof base ? (override as T) : base;
 }
 
-const cms = (cmsData ?? {}) as Record<string, unknown>;
+const cms = normalizeCmsImages((cmsData ?? {}) as Record<string, unknown>);
+
+/**
+ * Older CMS payloads could omit `srcSet` (the previously used URL sanitizer
+ * encoded the spaces/commas). Without this fallback the whole `works` array
+ * fails validation and the site silently falls back to local images.
+ */
+function normalizeCmsImages(payload: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...payload };
+
+  const hero = next.hero;
+  if (isRecord(hero) && isRecord(hero.image)) {
+    const image = hero.image;
+    if (typeof image.src === "string" && (typeof image.srcSet !== "string" || image.srcSet === "")) {
+      next.hero = { ...hero, image: { ...image, srcSet: image.src } };
+    }
+  }
+
+  if (Array.isArray(next.works)) {
+    next.works = next.works.map((item) => {
+      if (!isRecord(item) || typeof item.src !== "string") return item;
+      if (typeof item.srcSet === "string" && item.srcSet !== "") return item;
+      return { ...item, srcSet: item.src };
+    });
+  }
+
+  return next;
+}
 
 /**
  * The CMS previously stored a number ending in ...55, which is not registered

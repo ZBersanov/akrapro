@@ -92,8 +92,8 @@
       var field = media.closest(".akr-field");
       if (!field) return;
       var input = field.querySelector('[data-rel="' + media.dataset.rel + '"]');
-      var sync = media.dataset.sync
-        ? field.querySelector('[data-rel="' + media.dataset.sync + '"]')
+      var idInput = media.dataset.idRel
+        ? field.querySelector('[data-rel="' + media.dataset.idRel + '"]')
         : null;
 
       var frame = wp.media({
@@ -109,10 +109,23 @@
           input.value = url;
           updatePreview(input);
         }
-        if (sync) sync.value = url;
+        if (idInput) idInput.value = attachment.id;
       });
 
       frame.open();
+    }
+  });
+
+  document.addEventListener("input", function (event) {
+    if (!event.target.matches(".akr-url")) return;
+
+    // A manually pasted URL may point to another image: reset the attachment ID
+    // so the server resolves the URL again instead of using the old file.
+    var idRel = event.target.dataset.idRel;
+    if (idRel) {
+      var field = event.target.closest(".akr-field");
+      var idInput = field ? field.querySelector('[data-rel="' + idRel + '"]') : null;
+      if (idInput) idInput.value = "";
     }
   });
 

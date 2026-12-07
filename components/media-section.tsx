@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { media, ytChannel, ytUrl } from "@/lib/content";
 import { pluralRu } from "@/lib/plural";
 import { ArrowDown, ArrowUp, ArrowUpRight, Play, YouTube } from "./icons";
+import { MediaImage } from "./media-image";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -69,11 +70,18 @@ export function MediaSection() {
             rel="noopener noreferrer"
             className="group relative block aspect-[16/10] overflow-hidden rounded-[28px] sm:aspect-[16/8] lg:rounded-[32px]"
           >
-            <img
-              src={featured.poster}
+            <MediaImage
+              image={{
+                src: featured.poster,
+                srcSet: featured.posterSrcSet,
+                webpSrcSet: featured.posterWebpSrcSet,
+                sizes: featured.posterSizes,
+                width: featured.posterWidth,
+                height: featured.posterHeight,
+                alt: featured.posterAlt,
+              }}
               alt={featured.title}
-              loading="lazy"
-              decoding="async"
+              sizes="100vw"
               className="img-cover absolute inset-0 brightness-[0.82] sm:brightness-[0.88]"
             />
             <span
@@ -111,11 +119,18 @@ export function MediaSection() {
                 className="group block"
               >
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-[18px]">
-                  <img
-                    src={video.poster}
+                  <MediaImage
+                    image={{
+                      src: video.poster,
+                      srcSet: video.posterSrcSet,
+                      webpSrcSet: video.posterWebpSrcSet,
+                      sizes: video.posterSizes,
+                      width: video.posterWidth,
+                      height: video.posterHeight,
+                      alt: video.posterAlt,
+                    }}
                     alt={video.title}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(min-width: 1024px) 33vw, 50vw"
                     className="img-cover absolute inset-0 brightness-[0.85] saturate-[0.9] transition-[filter,transform] duration-700 group-hover:brightness-100 group-hover:saturate-100"
                   />
                   <span className="absolute inset-0 grid place-items-center bg-black/20">

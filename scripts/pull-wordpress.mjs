@@ -58,12 +58,16 @@ const URL_KEYS = new Set([
   "phoneHref",
 ]);
 
+function isSrcSetKey(key) {
+  return key === "srcSet" || key === "srcset" || /SrcSet$/.test(key);
+}
+
 function cleanString(value, key) {
   const cleaned = value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
   const limited = cleaned.slice(0, 20_000);
   if (!limited) {
     // Empty plain text is allowed (e.g. suffix), but empty URLs/IDs are not.
-    return URL_KEYS.has(key) || key === "srcSet" || key === "phoneHref" || key === "whatsapp" || key === "id"
+    return URL_KEYS.has(key) || isSrcSetKey(key) || key === "phoneHref" || key === "whatsapp" || key === "id"
       ? undefined
       : "";
   }
@@ -78,12 +82,15 @@ function cleanString(value, key) {
     }
   }
 
-  if (key === "srcSet") {
+  if (isSrcSetKey(key)) {
+    // Older plugin versions passed srcset through esc_url_raw(), which turned
+    // spaces/commas into %20/%2C. Decode them before validating.
+    const decoded = limited.replace(/%20/gi, " ").replace(/%2C/gi, ", ");
     const valid =
       /^(?:\/(?:[^\s,]+)|https:\/\/[^\s,]+)(?:\s+\d+w)?(?:,\s*(?:\/(?:[^\s,]+)|https:\/\/[^\s,]+)(?:\s+\d+w)?)*$/.test(
-        limited
+        decoded
       );
-    return valid ? limited : undefined;
+    return valid ? decoded : undefined;
   }
 
   if (key === "href") {
