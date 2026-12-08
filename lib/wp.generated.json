@@ -414,6 +414,18 @@
         "posterSizes": "(min-width: 1024px) 33vw, 50vw",
         "posterWidth": 0,
         "posterHeight": 0
+      },
+      {
+        "id": "CRL_LUxsjAI",
+        "title": "Юрт да - д1аматоха",
+        "note": "Прочее",
+        "poster": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault.avif",
+        "posterAlt": "Юрт да - д1аматоха",
+        "posterId": 22,
+        "posterSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault.avif 336w, https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-300x168.avif 300w",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 336,
+        "posterHeight": 188
       }
     ]
   },
@@ -535,6 +547,258 @@
       }
     ],
     "imageId": 0
+  },
+  "shop": {
+    "eyebrow": "Магазин",
+    "title": [
+      "Товары,",
+      "которые мы используем сами"
+    ],
+    "lead": "Автохимия, аксессуары и материалы из студии Akrapro. Самовывоз в Грозном или доставка по городу — детали согласуем в WhatsApp.",
+    "pickupNote": "Самовывоз: г. Грозный, ул. Ханкальская, 81",
+    "deliveryNote": "Доставка по Грозному — стоимость и время согласуем в WhatsApp.",
+    "products": [
+      {
+        "id": "shampoo",
+        "title": "Шампунь для бесконтактной мойки",
+        "category": "Автохимия",
+        "price": 1490,
+        "oldPrice": 1890,
+        "badge": "Хит",
+        "description": "Концентрированный шампунь для бесконтактной мойки. Мягко снимает дорожную грязь, не пересушивает ЛКП и не оставляет разводов.",
+        "specs": [
+          "Объём: 1 л",
+          "Концентрат, pH-нейтральный",
+          "Расход: до 40 моек"
+        ],
+        "image": "/images/shop/shampoo.svg",
+        "imageAlt": "Шампунь для бесконтактной мойки Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/shampoo.svg",
+            "srcSet": "/images/shop/shampoo.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Шампунь для бесконтактной мойки Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/shampoo.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "ceramic",
+        "title": "Керамическое покрытие 9H",
+        "category": "Автохимия",
+        "price": 4900,
+        "oldPrice": 5900,
+        "badge": "Новинка",
+        "description": "Профессиональный состав для защиты ЛКП и стёкол. Даёт глубокий блеск, гидрофобный эффект и защиту до 12 месяцев.",
+        "specs": [
+          "Объём: 50 мл",
+          "Защита до 12 месяцев",
+          "Для ЛКП и стёкол"
+        ],
+        "image": "/images/shop/ceramic.svg",
+        "imageAlt": "Керамическое покрытие Akrapro 9H",
+        "gallery": [
+          {
+            "src": "/images/shop/ceramic.svg",
+            "srcSet": "/images/shop/ceramic.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Керамическое покрытие Akrapro 9H"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/ceramic.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "microfiber",
+        "title": "Набор микрофибры, 5 шт.",
+        "category": "Аксессуары",
+        "price": 990,
+        "oldPrice": 1290,
+        "badge": "",
+        "description": "Плотная микрофибра для полировки, нанесения покрытий и сушки. Не оставляет ворса и царапин на чувствительном ЛКП.",
+        "specs": [
+          "5 салфеток в наборе",
+          "Размер: 40 × 40 см",
+          "Плотность: 500 г/м²"
+        ],
+        "image": "/images/shop/microfiber.svg",
+        "imageAlt": "Набор микрофибры Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/microfiber.svg",
+            "srcSet": "/images/shop/microfiber.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Набор микрофибры Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/microfiber.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "applicator",
+        "title": "Аппликаторы для покрытий, 3 шт.",
+        "category": "Аксессуары",
+        "price": 590,
+        "oldPrice": 0,
+        "badge": "",
+        "description": "Мягкие аппликаторы для равномерного нанесения керамики, воска и жидкого стекла. Многоразовые, легко моются.",
+        "specs": [
+          "3 шт. в упаковке",
+          "Мягкий поролон",
+          "Многоразовые"
+        ],
+        "image": "/images/shop/applicator.svg",
+        "imageAlt": "Аппликаторы для нанесения покрытий Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/applicator.svg",
+            "srcSet": "/images/shop/applicator.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Аппликаторы для нанесения покрытий Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/applicator.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "mats",
+        "title": "Коврики EVA Akrapro",
+        "category": "Аксессуары",
+        "price": 6900,
+        "oldPrice": 0,
+        "badge": "Под заказ",
+        "description": "Коврики из EVA под конкретную модель автомобиля. Не боятся воды и химии, легко моются и держат форму.",
+        "specs": [
+          "Изготовление под авто",
+          "Материал: EVA",
+          "Цвет на выбор"
+        ],
+        "image": "/images/shop/mats.svg",
+        "imageAlt": "Коврики EVA Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/mats.svg",
+            "srcSet": "/images/shop/mats.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Коврики EVA Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/mats.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "fragrance",
+        "title": "Ароматизатор Akrapro Studio",
+        "category": "Аксессуары",
+        "price": 890,
+        "oldPrice": 0,
+        "badge": "",
+        "description": "Деревянный ароматизатор с ароматом кедра и амбры. Деликатный запах без резкости, подходит для салона любого класса.",
+        "specs": [
+          "Аромат: кедр и амбра",
+          "До 60 дней",
+          "Деревянный флакон"
+        ],
+        "image": "/images/shop/fragrance.svg",
+        "imageAlt": "Ароматизатор Akrapro Studio",
+        "gallery": [
+          {
+            "src": "/images/shop/fragrance.svg",
+            "srcSet": "/images/shop/fragrance.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Ароматизатор Akrapro Studio"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/fragrance.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "ppf",
+        "title": "Полиуретановая плёнка, рулон",
+        "category": "Материалы",
+        "price": 12900,
+        "oldPrice": 0,
+        "badge": "Для мастеров",
+        "description": "Глянцевая полиуретановая плёнка для антигравийной защиты кузова. Подходит для оклейки зон риска и полной оклейки.",
+        "specs": [
+          "Ширина: 1,52 м",
+          "Длина: 15 м",
+          "Покрытие: глянец"
+        ],
+        "image": "/images/shop/ppf.svg",
+        "imageAlt": "Полиуретановая плёнка Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/ppf.svg",
+            "srcSet": "/images/shop/ppf.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Полиуретановая плёнка Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/ppf.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      },
+      {
+        "id": "certificate",
+        "title": "Подарочный сертификат на детейлинг",
+        "category": "Сертификаты",
+        "price": 10000,
+        "oldPrice": 0,
+        "badge": "Подарок",
+        "description": "Сертификат на любые услуги студии. Отличный подарок для автовладельца: получатель сам выберет полировку, керамику или оклейку.",
+        "specs": [
+          "Номинал: 10 000 ₽",
+          "Действует 12 месяцев",
+          "На любые услуги студии"
+        ],
+        "image": "/images/shop/certificate.svg",
+        "imageAlt": "Подарочный сертификат Akrapro",
+        "gallery": [
+          {
+            "src": "/images/shop/certificate.svg",
+            "srcSet": "/images/shop/certificate.svg",
+            "width": 0,
+            "height": 0,
+            "alt": "Подарочный сертификат Akrapro"
+          }
+        ],
+        "imageId": 0,
+        "imageSrcSet": "/images/shop/certificate.svg",
+        "imageSizes": "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+        "imageWidth": 0,
+        "imageHeight": 0
+      }
+    ]
   },
   "trust": [
     "Собственная школа",
