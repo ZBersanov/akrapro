@@ -426,6 +426,18 @@
         "posterSizes": "(min-width: 1024px) 33vw, 50vw",
         "posterWidth": 336,
         "posterHeight": 188
+      },
+      {
+        "id": "WBFuS0bdhzE",
+        "title": "тест",
+        "note": "тест",
+        "poster": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1.avif",
+        "posterAlt": "тест",
+        "posterId": 23,
+        "posterSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1.avif 336w, https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1-300x168.avif 300w",
+        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
+        "posterWidth": 336,
+        "posterHeight": 188
       }
     ]
   },
