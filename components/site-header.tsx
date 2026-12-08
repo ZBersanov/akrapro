@@ -278,36 +278,6 @@ export function SiteHeader() {
                       </a>
                     </motion.li>
                   ))}
-                  <motion.li
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: 0.05 + nav.length * 0.04,
-                      duration: 0.45,
-                      ease: EASE,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        openCart();
-                      }}
-                      className="group flex w-full items-center justify-between border-b border-white/[0.08] py-4 text-left"
-                    >
-                      <span className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-accent">
-                        Корзина
-                      </span>
-                      <span className="flex items-center gap-2">
-                        {count > 0 && (
-                          <span className="grid h-7 min-w-[28px] place-items-center rounded-full bg-accent px-2 text-[12px] font-bold text-[#17130f]">
-                            {count > 99 ? "99+" : count}
-                          </span>
-                        )}
-                        <ArrowUpRight className="h-4 w-4 text-ink/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
-                      </span>
-                    </button>
-                  </motion.li>
                 </ul>
               </nav>
 
