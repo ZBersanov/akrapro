@@ -2,9 +2,11 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { nav, site, waBooking } from "@/lib/content";
-import { ArrowUpRight, MapPin, Phone, WhatsApp } from "./icons";
+import { useCart } from "./cart-provider";
+import { ArrowLeft, ArrowUpRight, Cart, MapPin, Phone, WhatsApp } from "./icons";
 import { Wordmark } from "./wordmark";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -13,15 +15,53 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const pathname = usePathname();
+  const router = useRouter();
+  const { count, openCart } = useCart();
+
+  const normalizedPath = (pathname || "/").replace(/\/+$/, "") || "/";
+  const isHome = normalizedPath === "/";
+  const homeHref = isHome ? "#top" : "/";
+
+  const resolveHref = (href: string) => (href.startsWith("#") && !isHome ? `/${href}` : href);
+
+  const goBack = useCallback(() => {
+    if (typeof window === "undefined") {
+      router.push("/");
+      return;
+    }
+
+    // Return to the previous page only when it belongs to this site,
+    // otherwise a visitor who landed on a subpage directly goes home.
+    let sameOrigin = false;
+    try {
+      sameOrigin = document.referrer
+        ? new URL(document.referrer).origin === window.location.origin
+        : false;
+    } catch {
+      sameOrigin = false;
+    }
+
+    if (sameOrigin && window.history.length > 1) router.back();
+    else router.push("/");
+  }, [router]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+    if (!isHome) {
+      const current = nav.find((item) => {
+        if (!item.href.startsWith("/")) return false;
+        return normalizedPath.startsWith(item.href.replace(/\/+$/, ""));
+      });
+      setActive(current ? current.href : "");
+      return;
+    }
 
+    const onScroll = () => {
       const marker = window.scrollY + window.innerHeight * 0.35;
       let current = "";
 
       for (const item of nav) {
+        if (!item.href.startsWith("#")) continue;
         const el = document.getElementById(item.href.slice(1));
         if (!el) continue;
         if (marker >= el.offsetTop && marker < el.offsetTop + el.offsetHeight) {
@@ -32,6 +72,13 @@ export function SiteHeader() {
       setActive(current);
     };
 
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome, normalizedPath]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -58,21 +105,33 @@ export function SiteHeader() {
         <div
           className={clsx(
             "transition-all duration-500",
-            scrolled
+            scrolled || !isHome
               ? "border-b border-white/[0.07] bg-base/90 backdrop-blur-xl"
               : "border-b border-transparent bg-gradient-to-b from-base/70 to-transparent"
           )}
         >
           <div className="shell flex h-[72px] items-center justify-between gap-6 lg:h-[80px]">
-            <a href="#top" aria-label="Akrapro Detailing — на главную" className="shrink-0">
-              <Wordmark />
-            </a>
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2.5">
+              {!isHome && (
+                <button
+                  type="button"
+                  onClick={goBack}
+                  aria-label="Назад"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 text-ink transition-colors hover:border-white/35 sm:h-10 sm:w-10 lg:hidden"
+                >
+                  <ArrowLeft className="h-[18px] w-[18px]" />
+                </button>
+              )}
+              <a href={homeHref} aria-label="Akrapro Detailing — на главную" className="shrink-0">
+                <Wordmark />
+              </a>
+            </div>
 
             <nav aria-label="Основная навигация" className="hidden items-center gap-1 lg:flex">
               {nav.map((item) => (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={resolveHref(item.href)}
                   className={clsx(
                     "relative rounded-full px-4 py-2.5 text-[13.5px] font-medium transition-colors duration-300",
                     active === item.href ? "text-ink" : "text-ink/60 hover:text-ink"
@@ -90,16 +149,33 @@ export function SiteHeader() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <a
                 href={site.phoneHref}
                 className="hidden text-[13.5px] font-medium text-ink/60 transition-colors hover:text-ink xl:block"
               >
                 {site.phone}
               </a>
-              <a href="#contacts" className="btn btn-primary btn-sm hidden sm:inline-flex">
+              <a
+                href={resolveHref("#contacts")}
+                className="btn btn-primary btn-sm hidden sm:inline-flex"
+              >
                 Записаться
               </a>
+
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={`Открыть корзину${count > 0 ? `, товаров: ${count}` : ""}`}
+                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-ink transition-colors hover:border-white/35"
+              >
+                <Cart className="h-[18px] w-[18px]" />
+                {count > 0 && (
+                  <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10.5px] font-bold text-[#17130f]">
+                    {count > 99 ? "99+" : count}
+                  </span>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -130,7 +206,9 @@ export function SiteHeader() {
             transition={{ duration: 0.3 }}
           >
             <div className="flex h-[72px] shrink-0 items-center justify-between px-5 sm:px-8">
-              <Wordmark />
+              <a href={homeHref} onClick={() => setOpen(false)} aria-label="Akrapro Detailing — на главную">
+                <Wordmark />
+              </a>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -153,6 +231,24 @@ export function SiteHeader() {
             <div className="flex flex-1 flex-col justify-between px-5 py-6 sm:px-8">
               <nav aria-label="Мобильная навигация" className="mt-4">
                 <ul>
+                  {!isHome && (
+                    <motion.li
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05, duration: 0.45, ease: EASE }}
+                    >
+                      <a
+                        href="/"
+                        onClick={() => setOpen(false)}
+                        className="group flex items-center justify-between border-b border-white/[0.08] py-4"
+                      >
+                        <span className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-accent">
+                          Главная
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 text-ink/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                      </a>
+                    </motion.li>
+                  )}
                   {nav.map((item, i) => (
                     <motion.li
                       key={item.href}
@@ -161,17 +257,57 @@ export function SiteHeader() {
                       transition={{ delay: 0.05 + i * 0.04, duration: 0.45, ease: EASE }}
                     >
                       <a
-                        href={item.href}
+                        href={resolveHref(item.href)}
                         onClick={() => setOpen(false)}
                         className="group flex items-center justify-between border-b border-white/[0.08] py-4"
                       >
-                        <span className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-accent">
+                        <span
+                          className={clsx(
+                            "font-display text-[26px] font-medium tracking-[-0.03em] transition-colors group-hover:text-accent",
+                            active === item.href ? "text-accent" : "text-ink"
+                          )}
+                        >
                           {item.label}
                         </span>
-                        <ArrowUpRight className="h-4 w-4 text-ink/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                        <ArrowUpRight
+                          className={clsx(
+                            "h-4 w-4 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent",
+                            active === item.href ? "text-accent" : "text-ink/30"
+                          )}
+                        />
                       </a>
                     </motion.li>
                   ))}
+                  <motion.li
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.05 + nav.length * 0.04,
+                      duration: 0.45,
+                      ease: EASE,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        openCart();
+                      }}
+                      className="group flex w-full items-center justify-between border-b border-white/[0.08] py-4 text-left"
+                    >
+                      <span className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-accent">
+                        Корзина
+                      </span>
+                      <span className="flex items-center gap-2">
+                        {count > 0 && (
+                          <span className="grid h-7 min-w-[28px] place-items-center rounded-full bg-accent px-2 text-[12px] font-bold text-[#17130f]">
+                            {count > 99 ? "99+" : count}
+                          </span>
+                        )}
+                        <ArrowUpRight className="h-4 w-4 text-ink/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                      </span>
+                    </button>
+                  </motion.li>
                 </ul>
               </nav>
 
@@ -196,7 +332,11 @@ export function SiteHeader() {
                     {site.address}
                   </a>
                 </div>
-                <a href="#contacts" onClick={() => setOpen(false)} className="btn btn-primary w-full">
+                <a
+                  href={resolveHref("#contacts")}
+                  onClick={() => setOpen(false)}
+                  className="btn btn-primary w-full"
+                >
                   Записаться
                 </a>
                 <a

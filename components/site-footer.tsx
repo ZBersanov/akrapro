@@ -1,8 +1,15 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { nav, site, waBooking } from "@/lib/content";
 import { ArrowUpRight } from "./icons";
 import { Wordmark } from "./wordmark";
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  const isHome = ((pathname || "/").replace(/\/+$/, "") || "/") === "/";
+  const resolveHref = (href: string) => (href.startsWith("#") && !isHome ? `/${href}` : href);
+
   return (
     <footer className="border-t border-white/10 bg-base">
       <div className="shell">
@@ -21,7 +28,7 @@ export function SiteFooter() {
               {nav.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={item.href}
+                    href={resolveHref(item.href)}
                     className="text-[14px] text-ink/70 transition-colors hover:text-ink"
                   >
                     {item.label}

@@ -4,6 +4,8 @@ import "./globals.css";
 import { hero, site } from "@/lib/content";
 import { BUILD_ID } from "@/lib/build";
 import { BuildGuard } from "@/components/build-guard";
+import { CartDrawer } from "@/components/cart-drawer";
+import { CartProvider } from "@/components/cart-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://akrapro.ru"),
@@ -91,12 +93,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ru" data-build={BUILD_ID}>
       <body className="bg-base text-ink antialiased">
-        <BuildGuard />
-        {children}
-        <noscript>
-          <style>{`[style*="opacity:0"]{opacity:1!important}.clip-line>span{transform:none!important}[style*="clip-path"]{clip-path:none!important}`}</style>
-        </noscript>
-        <script type="application/ld+json">{jsonLdString}</script>
+        <CartProvider>
+          <BuildGuard />
+          {children}
+          <CartDrawer />
+          <noscript>
+            <style>{`[style*="opacity:0"]{opacity:1!important}.clip-line>span{transform:none!important}[style*="clip-path"]{clip-path:none!important}`}</style>
+          </noscript>
+          <script type="application/ld+json">{jsonLdString}</script>
+        </CartProvider>
       </body>
     </html>
   );

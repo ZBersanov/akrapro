@@ -12,6 +12,7 @@ export function SectionHeading({
   theme = "dark",
   className,
   titleClassName,
+  titleAs = "h2",
 }: {
   eyebrow: string;
   lines: ReactNode[];
@@ -20,7 +21,9 @@ export function SectionHeading({
   theme?: Theme;
   className?: string;
   titleClassName?: string;
+  titleAs?: "h1" | "h2";
 }) {
+  const Title = titleAs;
   const eyebrowColor =
     theme === "light" ? "text-muted-dark" : theme === "burnt" ? "text-[#FFD9C4]" : "text-ink/60";
 
@@ -46,13 +49,13 @@ export function SectionHeading({
       </Reveal>
 
       <div className="mt-5 grid gap-6 sm:mt-6 lg:grid-cols-12 lg:items-end lg:gap-10">
-        <h2 className={clsx("h2 lg:col-span-8", titleColor, titleClassName)}>
+        <Title className={clsx("h2 lg:col-span-8", titleColor, titleClassName)}>
           {lines.map((line, i) => (
             <MaskLine key={i} delay={0.06 * i} className="block">
               {line}
             </MaskLine>
           ))}
-        </h2>
+        </Title>
 
         {(lead || action) && (
           <div className="lg:col-span-4">

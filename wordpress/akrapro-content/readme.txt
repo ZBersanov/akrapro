@@ -4,7 +4,7 @@ Tags: headless, cms, rest-api, content
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,13 @@ wp:pull`). Saving content can trigger a deploy webhook.
 5. Set `WP_API_URL` and `WP_API_TOKEN` in the Next.js `.env.local`.
 
 == Changelog ==
+
+= 1.3.0 =
+* New shop section: products, prices, categories, gallery, pickup/delivery notes.
+* Admin redesign: sticky section sidebar, search across fields and values, collapsible sections and repeaters, quick links, item move/duplicate actions, unsaved-changes indicator.
+* Automatic backups: last 5 versions, one-click restore.
+* Export the whole content as a JSON file.
+* Save with Ctrl+S / Cmd+S.
 
 = 1.2.0 =
 * WebP generation for uploaded JPEG/PNG (original + all generated sizes).

@@ -20,6 +20,14 @@ export function ArrowUpRight(props: IconProps) {
   );
 }
 
+export function ArrowLeft(props: IconProps) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M20 12H5M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
 export function ArrowRight(props: IconProps) {
   return (
     <svg {...stroke} {...props}>
@@ -115,6 +123,41 @@ export function Plus(props: IconProps) {
   return (
     <svg {...stroke} {...props}>
       <path d="M12 4v16M4 12h16" />
+    </svg>
+  );
+}
+
+export function Minus(props: IconProps) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+export function Cart(props: IconProps) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M5.5 8h13l-1.1 12.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8L5.5 8Z" />
+      <path d="M9 8V6.2a3 3 0 0 1 6 0V8" />
+    </svg>
+  );
+}
+
+export function Trash(props: IconProps) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M4 7h16M9.5 7V4.8h5V7M7 7l.9 13h8.2L17 7M10.2 11v5.2M13.8 11v5.2" />
+    </svg>
+  );
+}
+
+export function Truck(props: IconProps) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M3 6.5h10.5v10H3zM13.5 9.5H18l3 3.2V16.5h-7.5z" />
+      <circle cx="7.2" cy="18" r="1.9" />
+      <circle cx="17.4" cy="18" r="1.9" />
     </svg>
   );
 }

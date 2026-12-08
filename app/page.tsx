@@ -5,6 +5,7 @@ import { MediaSection } from "@/components/media-section";
 import { Portfolio } from "@/components/portfolio";
 import { School } from "@/components/school";
 import { Services } from "@/components/services";
+import { ShopTeaser } from "@/components/shop-teaser";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { MobileCta } from "@/components/mobile-cta";
@@ -30,6 +31,7 @@ export default function HomePage() {
         <Hero />
         <Services />
         <Portfolio />
+        <ShopTeaser />
         <MediaSection />
         <School />
         <Contacts />

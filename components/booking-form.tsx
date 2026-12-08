@@ -71,7 +71,8 @@ export function BookingForm() {
       "Здравствуйте! Хочу записаться в Akrapro.",
       `Имя: ${name}`,
       `Телефон: ${phone}`,
-      `Услуги: ${picked.join(", ")}`,
+      "Нужны услуги:",
+      ...picked.map((item) => `• ${item}`),
       comment ? `Комментарий: ${comment}` : "",
     ]
       .filter(Boolean)

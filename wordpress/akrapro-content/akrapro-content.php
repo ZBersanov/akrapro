@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Akrapro Content Endpoint
  * Description: Headless-CMS endpoint and a simple content editor for the Akrapro Next.js site.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Akrapro
  * Requires at least: 6.2
  * Requires PHP: 8.0
@@ -12,11 +12,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AKRAPRO_VERSION = '1.2.0';
+const AKRAPRO_VERSION = '1.3.0';
 const AKRAPRO_CONTENT_OPTION = 'akrapro_content_json';
 const AKRAPRO_WEBHOOK_OPTION = 'akrapro_deploy_webhook';
 const AKRAPRO_WEBHOOK_TOKEN_OPTION = 'akrapro_deploy_token';
 const AKRAPRO_DEPLOY_STATUS_OPTION = 'akrapro_deploy_status';
+const AKRAPRO_HISTORY_OPTION = 'akrapro_content_history';
 
 /**
  * Optional shared secret for the read-only endpoint. Add this to wp-config.php:
@@ -151,6 +152,23 @@ function akrapro_lines($value): array
     }
     $lines = array_map(static fn($line) => sanitize_text_field($line), $lines);
     return array_values(array_filter($lines, static fn($line) => $line !== ''));
+}
+
+/** Latin slug for shop product IDs (WordPress does not transliterate Cyrillic). */
+function akrapro_slug(string $value): string
+{
+    $value = mb_strtolower(trim($value));
+    $value = strtr($value, [
+        'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd', 'е' => 'e',
+        'ё' => 'e', 'ж' => 'zh', 'з' => 'z', 'и' => 'i', 'й' => 'y', 'к' => 'k',
+        'л' => 'l', 'м' => 'm', 'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r',
+        'с' => 's', 'т' => 't', 'у' => 'u', 'ф' => 'f', 'х' => 'h', 'ц' => 'ts',
+        'ч' => 'ch', 'ш' => 'sh', 'щ' => 'sch', 'ъ' => '', 'ы' => 'y', 'ь' => '',
+        'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
+    ]);
+    $value = preg_replace('/\s+/', '-', $value);
+    $value = sanitize_key((string) $value);
+    return substr($value, 0, 64);
 }
 
 function akrapro_youtube_id(string $value): string
@@ -669,6 +687,92 @@ function akrapro_build_from_post(): array
     }
     $data['school'] = $school;
 
+    // --- Магазин ----------------------------------------------------------
+    $shop = isset($data['shop']) && is_array($data['shop']) ? $data['shop'] : [];
+    foreach (['eyebrow', 'lead', 'pickupNote', 'deliveryNote'] as $key) {
+        if (isset($post['shop'][$key])) {
+            $shop[$key] = sanitize_text_field($post['shop'][$key]);
+        }
+    }
+    if (isset($post['shop']['title'])) {
+        $shop['title'] = akrapro_lines($post['shop']['title']);
+    }
+    if (isset($post['shop']['productsPresent'])) {
+        $products = [];
+        $seen = [];
+        foreach ((array) ($post['shop']['products'] ?? []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $title = sanitize_text_field($row['title'] ?? '');
+            if ($title === '') {
+                continue;
+            }
+
+            $id = akrapro_slug((string) ($row['id'] ?? ''));
+            if ($id === '') {
+                $id = akrapro_slug($title);
+            }
+            if ($id === '') {
+                $id = 'product-' . (count($products) + 1);
+            }
+            $base_id = $id;
+            $suffix = 2;
+            while (in_array($id, $seen, true)) {
+                $id = $base_id . '-' . $suffix++;
+            }
+            $seen[] = $id;
+
+            $asset = akrapro_image_asset(
+                $row['imageId'] ?? 0,
+                $row['image'] ?? '',
+                'large',
+                '(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+            );
+            $image = $asset['src'] !== '' ? $asset['src'] : '/og.jpg';
+            $image_alt = sanitize_text_field($row['imageAlt'] ?? '');
+            if ($image_alt === '') {
+                $image_alt = $asset['alt'] !== '' ? $asset['alt'] : $title;
+            }
+
+            $gallery = [];
+            foreach ((array) ($row['gallery'] ?? []) as $photo) {
+                if (!is_array($photo)) {
+                    continue;
+                }
+                $photo_asset = akrapro_image_asset($photo['id'] ?? 0, $photo['src'] ?? '', 'large');
+                if ($photo_asset['src'] === '') {
+                    continue;
+                }
+                $gallery[] = [
+                    'src' => $photo_asset['src'],
+                    'srcSet' => $photo_asset['srcSet'],
+                    'webpSrcSet' => $photo_asset['webpSrcSet'],
+                    'width' => (int) ($photo_asset['width'] ?? 0),
+                    'height' => (int) ($photo_asset['height'] ?? 0),
+                    'alt' => sanitize_text_field($photo['alt'] ?? '') ?: $image_alt,
+                ];
+            }
+
+            $products[] = array_merge([
+                'id' => $id,
+                'title' => $title,
+                'category' => sanitize_text_field($row['category'] ?? ''),
+                'price' => (int) round((float) ($row['price'] ?? 0)),
+                'oldPrice' => (int) round((float) ($row['oldPrice'] ?? 0)),
+                'badge' => sanitize_text_field($row['badge'] ?? ''),
+                'description' => sanitize_textarea_field($row['description'] ?? ''),
+                'specs' => akrapro_lines($row['specs'] ?? ''),
+                'image' => $image,
+                'imageAlt' => $image_alt,
+                'gallery' => $gallery,
+            ], akrapro_image_fields($asset, 'image'));
+        }
+        $shop['products'] = $products;
+    }
+    $data['shop'] = $shop;
+
     // --- Прочее -----------------------------------------------------------
     if (isset($post['marquee'])) {
         $marquee = akrapro_lines($post['marquee']);
@@ -914,12 +1018,28 @@ function akrapro_rep_open(string $name, string $title, string $addText): void
     echo '<div class="akr-items">';
 }
 
+function akrapro_item_head(string $title): void
+{
+    echo '<div class="akr-item-head">';
+    echo '<button type="button" class="akr-item-toggle" aria-expanded="true">';
+    echo '<span class="akr-item-caret" aria-hidden="true">▾</span>';
+    echo '<strong class="akr-item-title">' . esc_html($title) . '</strong>';
+    echo '<span class="akr-item-preview"></span>';
+    echo '</button>';
+    echo '<span class="akr-item-actions">';
+    echo '<button type="button" class="button-link akr-up" title="Переместить выше" aria-label="Переместить выше">↑</button>';
+    echo '<button type="button" class="button-link akr-down" title="Переместить ниже" aria-label="Переместить ниже">↓</button>';
+    echo '<button type="button" class="button-link akr-duplicate" title="Дублировать">Дублировать</button>';
+    echo '<button type="button" class="button-link akr-remove">Удалить</button>';
+    echo '</span></div>';
+}
+
 function akrapro_rep_template(string $title, callable $render, string $addText): void
 {
     echo '</div>';
     echo '<button type="button" class="button button-secondary akr-add">' . esc_html($addText) . '</button>';
-    echo '<template class="akr-tpl"><div class="akr-item"><div class="akr-item-head"><strong>' . esc_html($title) . '</strong>';
-    echo '<button type="button" class="button-link akr-remove">Удалить</button></div>';
+    echo '<template class="akr-tpl"><div class="akr-item">';
+    akrapro_item_head($title);
     echo '<div class="akr-item-body">';
     $render('__BASE__');
     echo '</div></div></template>';
@@ -928,14 +1048,30 @@ function akrapro_rep_template(string $title, callable $render, string $addText):
 
 function akrapro_item_open(string $title): void
 {
-    echo '<div class="akr-item"><div class="akr-item-head"><strong>' . esc_html($title) . '</strong>';
-    echo '<button type="button" class="button-link akr-remove">Удалить</button></div>';
+    echo '<div class="akr-item">';
+    akrapro_item_head($title);
     echo '<div class="akr-item-body">';
 }
 
 function akrapro_item_close(): void
 {
     echo '</div></div>';
+}
+
+function akrapro_section_open(string $id, string $title, string $description = ''): void
+{
+    echo '<section class="akr-section" id="akrapro-section-' . esc_attr($id) . '" data-akr-section="' . esc_attr($id) . '" data-akr-title="' . esc_attr($title) . '">';
+    echo '<div class="akr-section-head"><h2>' . esc_html($title) . '</h2>';
+    echo '<button type="button" class="button-link akr-collapse" aria-expanded="true">Свернуть</button></div>';
+    if ($description !== '') {
+        echo '<p class="akr-section-desc">' . esc_html($description) . '</p>';
+    }
+    echo '<div class="akr-section-body">';
+}
+
+function akrapro_section_close(): void
+{
+    echo '</div></section>';
 }
 
 // ---------------------------------------------------------------------------
@@ -953,19 +1089,75 @@ function akrapro_content_render_page(): void
     $hero = is_array($data['hero'] ?? null) ? $data['hero'] : [];
     $media = is_array($data['media'] ?? null) ? $data['media'] : [];
     $school = is_array($data['school'] ?? null) ? $data['school'] : [];
+    $shop = is_array($data['shop'] ?? null) ? $data['shop'] : [];
+
+    $sections = [
+        'contacts' => 'Контакты',
+        'hero' => 'Первый экран',
+        'services' => 'Услуги и цены',
+        'works' => 'Работы',
+        'media' => 'Медиа',
+        'school' => 'Школа',
+        'shop' => 'Магазин',
+        'other' => 'Прочее',
+        'deploy' => 'Деплой',
+        'backup' => 'Резервные копии',
+        'json' => 'JSON',
+    ];
 
     echo '<div class="wrap akrapro-admin">';
     echo '<h1>Akrapro Content</h1>';
     settings_errors(AKRAPRO_CONTENT_OPTION);
-    echo '<p>Меняйте текст, цены, картинки и ролики. После сохранения запускается деплой, если он настроен.</p>';
 
-    echo '<form method="post" action="options.php" class="akrapro-form">';
+    if (isset($_GET['akrapro_restored'])) {
+        echo '<div class="notice notice-success is-dismissible"><p>Резервная копия восстановлена. Проверьте контент и деплой.</p></div>';
+    }
+
+    echo '<p class="akr-intro">Меняйте текст, цены, картинки и товары. После сохранения запускается деплой, если он настроен. Разделы можно сворачивать, а сверху есть поиск по полям и значениям.</p>';
+    echo '<p class="akr-tip">Совет: начните с поиска — например, введите «керамика», «телефон» или «45 000», чтобы сразу найти нужное.</p>';
+
+    echo '<div class="akr-layout">';
+
+    echo '<aside class="akr-sidebar" aria-label="Разделы контента">';
+    echo '<div class="akr-sidebar-title">Разделы</div><nav>';
+    foreach ($sections as $id => $title) {
+        echo '<a href="#akrapro-section-' . esc_attr($id) . '">' . esc_html($title) . '</a>';
+    }
+    echo '</nav><div class="akr-sidebar-help"><strong>Массивы заменяются целиком.</strong><br>Удалённая услуга, работа или товар исчезнет с сайта. JSON внизу — резервный режим.</div></aside>';
+
+    echo '<div class="akr-main">';
+
+    echo '<div class="akr-topbar">';
+    echo '<div class="akr-topbar-row">';
+    echo '<label class="akr-search"><span class="screen-reader-text">Найти поле или значение</span>';
+    echo '<input type="search" id="akr-search" placeholder="Найти поле, цену или текст…" autocomplete="off"></label>';
+    echo '<div class="akr-topbar-actions">';
+    echo '<button type="button" class="button" data-akr-expand-all>Развернуть все</button>';
+    echo '<button type="button" class="button" data-akr-collapse-all>Свернуть все</button>';
+    echo '<span class="akr-dirty-label">Все изменения сохранены</span>';
+    echo '<button type="submit" class="button button-primary" form="akrapro-content-form">Сохранить</button>';
+    echo '</div></div><div class="akr-quick">';
+    $quick = [
+        'contacts' => 'Телефон и адрес',
+        'services' => 'Услуги и цены',
+        'works' => 'Работы',
+        'shop' => 'Товары',
+        'deploy' => 'Деплой',
+    ];
+    foreach ($quick as $id => $label) {
+        echo '<button type="button" class="button-link" data-akr-goto="' . esc_attr($id) . '">' . esc_html($label) . '</button>';
+    }
+    echo '</div></div>';
+
+    echo '<p class="akr-no-results">Ничего не найдено. Попробуйте другое слово или очистите поиск.</p>';
+
+    echo '<form method="post" action="options.php" class="akrapro-form" id="akrapro-content-form">';
     settings_fields('akrapro_content');
     echo '<input type="hidden" name="akrapro_mode" value="form">';
     echo '<input type="hidden" name="' . esc_attr(AKRAPRO_CONTENT_OPTION) . '" value="">';
 
     // Контакты
-    echo '<div class="akr-section"><h2>Контакты</h2>';
+    akrapro_section_open('contacts', 'Контакты', 'Название, адрес, телефон, WhatsApp и часы работы.');
     akrapro_field_text('akrapro', 'site.name', 'Название', $site['name'] ?? '');
     akrapro_field_text('akrapro', 'site.tagline', 'Подзаголовок', $site['tagline'] ?? '');
     akrapro_field_text('akrapro', 'site.address', 'Адрес', $site['address'] ?? '');
@@ -974,10 +1166,10 @@ function akrapro_content_render_page(): void
     akrapro_field_text('akrapro', 'site.hours', 'Часы работы', $site['hours'] ?? '');
     akrapro_field_text('akrapro', 'site.whatsapp', 'WhatsApp (только цифры)', $site['whatsapp'] ?? '');
     echo '<p class="description">Ссылка для звонка и карта пересчитываются из телефона и адреса автоматически.</p>';
-    echo '</div>';
+    akrapro_section_close();
 
     // Первый экран
-    echo '<div class="akr-section"><h2>Первый экран</h2>';
+    akrapro_section_open('hero', 'Первый экран', 'Заголовок, описание, кнопки, картинка и цифры.');
     akrapro_field_text('akrapro', 'hero.eyebrow', 'Надзаголовок', $hero['eyebrow'] ?? '');
     akrapro_field_lines('akrapro', 'hero.title', 'Заголовок (строка = перенос)', $hero['title'] ?? []);
     akrapro_field_textarea('akrapro', 'hero.lead', 'Описание', $hero['lead'] ?? '');
@@ -1005,10 +1197,10 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'label', 'Подпись', '');
         akrapro_field_checkbox($base, 'animate', 'Анимировать', true);
     }, 'Добавить цифру');
-    echo '</div>';
+    akrapro_section_close();
 
     // Услуги
-    echo '<div class="akr-section"><h2>Услуги и цены</h2>';
+    akrapro_section_open('services', 'Услуги и цены', 'Группы услуг и позиции с ценами. Порядок в форме = порядок на сайте.');
     akrapro_rep_open('services', 'Группы услуг', 'Добавить группу');
     foreach ((array) ($data['services'] ?? []) as $i => $group) {
         $base = 'akrapro[services][' . $i . ']';
@@ -1048,10 +1240,10 @@ function akrapro_content_render_page(): void
             akrapro_field_text($itemBase, 'price', 'Цена', '');
         }, 'Добавить позицию');
     }, 'Добавить группу');
-    echo '</div>';
+    akrapro_section_close();
 
     // Работы
-    echo '<div class="akr-section"><h2>Работы (портфолио)</h2>';
+    akrapro_section_open('works', 'Работы (портфолио)', 'Фото, подписи и ширина плитки.');
     akrapro_rep_open('works', 'Работы', 'Добавить работу');
     foreach ((array) ($data['works'] ?? []) as $i => $work) {
         $base = 'akrapro[works][' . $i . ']';
@@ -1082,10 +1274,10 @@ function akrapro_content_render_page(): void
             'lg:col-span-7' => 'Широкая',
         ]);
     }, 'Добавить работу');
-    echo '</div>';
+    akrapro_section_close();
 
     // Медиа
-    echo '<div class="akr-section"><h2>Медиа (видео)</h2>';
+    akrapro_section_open('media', 'Медиа (видео)', 'YouTube-ссылки и обложки. Большой ролик и лента.');
     akrapro_field_text('akrapro', 'media.eyebrow', 'Надзаголовок', $media['eyebrow'] ?? '');
     akrapro_field_lines('akrapro', 'media.title', 'Заголовок', $media['title'] ?? []);
     akrapro_field_textarea('akrapro', 'media.lead', 'Описание', $media['lead'] ?? '');
@@ -1112,10 +1304,10 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'note', 'Подпись', '');
         akrapro_field_image($base, 'poster', 'Обложка', '', '', 'posterId', 0);
     }, 'Добавить ролик');
-    echo '</div>';
+    akrapro_section_close();
 
     // Школа
-    echo '<div class="akr-section"><h2>Школа</h2>';
+    akrapro_section_open('school', 'Школа', 'Курсы, цены, длительность и что входит.');
     akrapro_field_text('akrapro', 'school.eyebrow', 'Надзаголовок', $school['eyebrow'] ?? '');
     akrapro_field_lines('akrapro', 'school.title', 'Заголовок', $school['title'] ?? []);
     akrapro_field_textarea('akrapro', 'school.lead', 'Описание', $school['lead'] ?? '');
@@ -1140,10 +1332,69 @@ function akrapro_content_render_page(): void
         akrapro_field_image($base, 'image', 'Фото курса', '', 'WebP создаётся автоматически.', 'imageId', 0);
         akrapro_field_lines($base, 'points', 'Что входит (строка = пункт)', []);
     }, 'Добавить курс');
-    echo '</div>';
+    akrapro_section_close();
+
+    // Магазин
+    akrapro_section_open('shop', 'Магазин', 'Товары, цены, фото и галерея. Категории создаются из поля «Категория».');
+    akrapro_field_text('akrapro', 'shop.eyebrow', 'Надзаголовок', $shop['eyebrow'] ?? '');
+    akrapro_field_lines('akrapro', 'shop.title', 'Заголовок (строка = перенос)', $shop['title'] ?? []);
+    akrapro_field_textarea('akrapro', 'shop.lead', 'Описание', $shop['lead'] ?? '');
+    akrapro_field_text('akrapro', 'shop.pickupNote', 'Самовывоз', $shop['pickupNote'] ?? '');
+    akrapro_field_text('akrapro', 'shop.deliveryNote', 'Доставка', $shop['deliveryNote'] ?? '');
+    echo '<input type="hidden" name="akrapro[shop][productsPresent]" value="1">';
+
+    akrapro_rep_open('shop.products', 'Товары', 'Добавить товар');
+    foreach ((array) ($shop['products'] ?? []) as $i => $product) {
+        $base = 'akrapro[shop][products][' . $i . ']';
+        akrapro_item_open('Товар ' . ($i + 1));
+        akrapro_field_text($base, 'title', 'Название', $product['title'] ?? '');
+        akrapro_field_text($base, 'id', 'ID для ссылки', $product['id'] ?? '', 'Латиницей, без пробелов. Если пусто — создастся из названия. Меняйте только если уверены.');
+        akrapro_field_text($base, 'category', 'Категория', $product['category'] ?? '', 'Например: Автохимия, Аксессуары, Материалы, Сертификаты.');
+        akrapro_field_number($base, 'price', 'Цена, ₽', $product['price'] ?? 0);
+        akrapro_field_number($base, 'oldPrice', 'Старая цена, ₽', $product['oldPrice'] ?? 0);
+        akrapro_field_text($base, 'badge', 'Бейдж', $product['badge'] ?? '', 'Например: Хит, Новинка. Пусто — без бейджа.');
+        akrapro_field_textarea($base, 'description', 'Описание', $product['description'] ?? '');
+        akrapro_field_lines($base, 'specs', 'Характеристики (строка = пункт)', $product['specs'] ?? []);
+        akrapro_field_image($base, 'image', 'Главное фото', $product['image'] ?? '', 'WebP создаётся автоматически.', 'imageId', $product['imageId'] ?? 0);
+        akrapro_field_text($base, 'imageAlt', 'Описание фото', $product['imageAlt'] ?? '');
+
+        akrapro_rep_open('gallery', 'Галерея', 'Добавить фото');
+        foreach ((array) ($product['gallery'] ?? []) as $j => $photo) {
+            $photoBase = $base . '[gallery][' . $j . ']';
+            akrapro_item_open('Фото ' . ($j + 1));
+            akrapro_field_image($photoBase, 'src', 'Фото', $photo['src'] ?? '', '', 'id', $photo['id'] ?? 0);
+            akrapro_field_text($photoBase, 'alt', 'Описание', $photo['alt'] ?? '');
+            akrapro_item_close();
+        }
+        akrapro_rep_template('Фото', static function (string $photoBase): void {
+            akrapro_field_image($photoBase, 'src', 'Фото', '', '', 'id', 0);
+            akrapro_field_text($photoBase, 'alt', 'Описание', '');
+        }, 'Добавить фото');
+
+        akrapro_item_close();
+    }
+    akrapro_rep_template('Товар', static function (string $base): void {
+        akrapro_field_text($base, 'title', 'Название', '');
+        akrapro_field_text($base, 'id', 'ID для ссылки', '', 'Латиницей, без пробелов. Если пусто — создастся из названия.');
+        akrapro_field_text($base, 'category', 'Категория', '', 'Например: Автохимия, Аксессуары, Материалы, Сертификаты.');
+        akrapro_field_number($base, 'price', 'Цена, ₽', 0);
+        akrapro_field_number($base, 'oldPrice', 'Старая цена, ₽', 0);
+        akrapro_field_text($base, 'badge', 'Бейдж', '', 'Например: Хит, Новинка.');
+        akrapro_field_textarea($base, 'description', 'Описание', '');
+        akrapro_field_lines($base, 'specs', 'Характеристики (строка = пункт)', []);
+        akrapro_field_image($base, 'image', 'Главное фото', '', 'WebP создаётся автоматически.', 'imageId', 0);
+        akrapro_field_text($base, 'imageAlt', 'Описание фото', '');
+        akrapro_rep_open('gallery', 'Галерея', 'Добавить фото');
+        akrapro_rep_template('Фото', static function (string $photoBase): void {
+            akrapro_field_image($photoBase, 'src', 'Фото', '', '', 'id', 0);
+            akrapro_field_text($photoBase, 'alt', 'Описание', '');
+        }, 'Добавить фото');
+    }, 'Добавить товар');
+    akrapro_section_close();
 
     // Прочее
-    echo '<div class="akr-section"><h2>Прочее</h2>';
+    akrapro_section_open('other', 'Прочее', 'Бегущая строка, преимущества, YouTube-канал и меню.');
+    echo '<p class="description">Пункт «Магазин» добавляется на сайт автоматически, даже если его нет в списке меню ниже.</p>';
     akrapro_field_lines('akrapro', 'marquee', 'Бегущая строка', $data['marquee'] ?? []);
     akrapro_field_lines('akrapro', 'trust', 'Преимущества в футере', $data['trust'] ?? []);
     akrapro_field_text('akrapro', 'ytChannel', 'Ссылка на YouTube-канал', $data['ytChannel'] ?? '');
@@ -1160,13 +1411,13 @@ function akrapro_content_render_page(): void
         akrapro_field_text($base, 'label', 'Название', '');
         akrapro_field_text($base, 'href', 'Ссылка', '');
     }, 'Добавить пункт');
-    echo '</div>';
+    akrapro_section_close();
 
     submit_button('Сохранить контент');
     echo '</form>';
 
     // Deploy settings
-    echo '<div class="akr-section"><h2>Деплой</h2>';
+    akrapro_section_open('deploy', 'Деплой', 'Webhook, токен и статус последнего запуска.');
     echo '<p class="description">Если форма не сохраняется, задайте константы <code>AKRAPRO_DEPLOY_WEBHOOK</code> и <code>AKRAPRO_DEPLOY_TOKEN</code> в <code>wp-config.php</code> — они важнее полей ниже.</p>';
 
     $deploy_webhook = defined('AKRAPRO_DEPLOY_WEBHOOK')
@@ -1214,12 +1465,41 @@ function akrapro_content_render_page(): void
     }
 
     echo '<p class="description">Вебхук — основной триггер. Расписание GitHub может задерживаться, поэтому после сохранения проверьте, что запуск появился в Actions.</p>';
-    echo '</div>';
+    akrapro_section_close();
+
+    // Резервные копии
+    akrapro_section_open('backup', 'Резервные копии', 'Скачайте JSON или восстановите предыдущую версию.');
+    $export_url = wp_nonce_url(admin_url('admin-post.php?action=akrapro_export'), 'akrapro_export');
+    echo '<p><a class="button" href="' . esc_url($export_url) . '" data-akr-ignore-dirty>Скачать копию JSON</a></p>';
+
+    $history = get_option(AKRAPRO_HISTORY_OPTION, []);
+    if (is_array($history) && $history !== []) {
+        echo '<p class="description">Сохраняются последние 5 версий. Восстановление заменит текущий контент и запустит деплой.</p>';
+        echo '<div class="akr-history">';
+        foreach ($history as $index => $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $time = (int) ($entry['time'] ?? 0);
+            $json = (string) ($entry['json'] ?? '');
+            $restore_url = wp_nonce_url(
+                add_query_arg(
+                    ['action' => 'akrapro_restore_backup', 'index' => (int) $index],
+                    admin_url('admin-post.php')
+                ),
+                'akrapro_restore_backup'
+            );
+            echo '<div class="akr-history-row"><span>' . esc_html($time ? wp_date('d.m.Y H:i', $time) : '—') . ' · ' . esc_html(size_format(strlen($json))) . '</span>';
+            echo '<a class="button button-small" href="' . esc_url($restore_url) . '" data-akr-ignore-dirty onclick="return confirm(\'Восстановить эту версию? Текущий контент будет заменён.\')">Восстановить</a></div>';
+        }
+        echo '</div>';
+    } else {
+        echo '<p class="description">Пока нет сохранённых версий. Первая появится после следующего сохранения.</p>';
+    }
+    akrapro_section_close();
 
     // Advanced JSON
-    echo '<div class="akr-section akr-advanced">';
-    echo '<h2>JSON (расширенный режим)</h2>';
-    echo '<p class="description">Резервный вариант: весь контент одним документом. Используйте, если формы не хватает.</p>';
+    akrapro_section_open('json', 'JSON (расширенный режим)', 'Резервный вариант: весь контент одним документом.');
     echo '<form method="post" action="options.php">';
     settings_fields('akrapro_content');
     echo '<input type="hidden" name="akrapro_mode" value="json">';
@@ -1227,9 +1507,12 @@ function akrapro_content_render_page(): void
     echo esc_textarea((string) wp_json_encode(akrapro_content_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     echo '</textarea>';
     submit_button('Сохранить JSON');
-    echo '</form></div>';
+    echo '</form>';
+    akrapro_section_close();
 
-    echo '</div>';
+    echo '</div>'; // .akr-main
+    echo '</div>'; // .akr-layout
+    echo '</div>'; // .wrap
 }
 
 // ---------------------------------------------------------------------------
@@ -1290,6 +1573,16 @@ function akrapro_content_trigger_deploy($old_value, $value): void
         return;
     }
 
+    // Keep the last 5 versions so a bad save can be rolled back from the form.
+    if (is_string($old_value) && trim($old_value) !== '' && $old_value !== '{}') {
+        $history = get_option(AKRAPRO_HISTORY_OPTION, []);
+        if (!is_array($history)) {
+            $history = [];
+        }
+        array_unshift($history, ['time' => time(), 'json' => $old_value]);
+        update_option(AKRAPRO_HISTORY_OPTION, array_slice($history, 0, 5), false);
+    }
+
     $result = akrapro_dispatch_deploy();
     $attempts = 1;
 
@@ -1311,6 +1604,52 @@ function akrapro_content_trigger_deploy($old_value, $value): void
     );
 }
 add_action('update_option_' . AKRAPRO_CONTENT_OPTION, 'akrapro_content_trigger_deploy', 10, 2);
+
+function akrapro_export_content(): void
+{
+    if (!current_user_can('manage_options')) {
+        wp_die('Недостаточно прав');
+    }
+
+    check_admin_referer('akrapro_export');
+    nocache_headers();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="akrapro-content-' . gmdate('Y-m-d-His') . '.json"');
+
+    echo wp_json_encode(
+        akrapro_content_data(),
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    exit;
+}
+add_action('admin_post_akrapro_export', 'akrapro_export_content');
+
+function akrapro_restore_backup(): void
+{
+    if (!current_user_can('manage_options')) {
+        wp_die('Недостаточно прав');
+    }
+
+    check_admin_referer('akrapro_restore_backup');
+
+    $index = isset($_GET['index']) ? (int) $_GET['index'] : -1;
+    $history = get_option(AKRAPRO_HISTORY_OPTION, []);
+    if (is_array($history) && isset($history[$index]) && is_array($history[$index]) && isset($history[$index]['json'])) {
+        $json = (string) $history[$index]['json'];
+        if (json_decode($json) instanceof stdClass) {
+            update_option(AKRAPRO_CONTENT_OPTION, $json);
+        }
+    }
+
+    wp_safe_redirect(
+        add_query_arg(
+            ['page' => 'akrapro-content', 'akrapro_restored' => '1'],
+            admin_url('options-general.php')
+        )
+    );
+    exit;
+}
+add_action('admin_post_akrapro_restore_backup', 'akrapro_restore_backup');
 
 function akrapro_test_deploy(): void
 {

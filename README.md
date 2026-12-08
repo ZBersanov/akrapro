@@ -1,6 +1,6 @@
 # Akrapro Detailing
 
-Одностраничный сайт детейлинг-студии Akrapro (Грозный).
+Сайт детейлинг-студии Akrapro (Грозный): главная страница и магазин.
 Стек: **Next.js 16.5 (Turbopack)**, React 19, Tailwind CSS 3, Motion.
 
 ## Запуск
@@ -89,6 +89,19 @@ npm run dev:clean
 - Если браузер заблокировал новую вкладку, в форме остаётся прямая ссылка на
   WhatsApp с готовым сообщением.
 
+## Магазин
+
+- Отдельная страница **`/shop/`** + компактный блок товаров на главной.
+- Категории, поиск, карточки товаров и детальная информация: модалка на ПК,
+  полноэкранный оверлей на мобильных.
+- Корзина хранится в `localStorage`, счётчик виден в шапке, открывается
+  шторкой с любой страницы.
+- Оформление заказа: имя, телефон, самовывоз/доставка по Грозному, адрес
+  доставки, комментарий. Открывается WhatsApp с построчным списком товаров,
+  количеством, суммой и адресом.
+- Товары, цены, фото и галерея управляются из WordPress (раздел «Магазин»).
+  Пока CMS не заполнена, показываются демо-товары из `lib/content.ts`.
+
 ## Медиа
 
 В `components/media-section.tsx` есть константа `INITIAL_VISIBLE` (по
@@ -137,17 +150,25 @@ npm run dev:clean
 
 ```text
 app/
-  layout.tsx        метаданные, viewport, JSON-LD
+  layout.tsx        метаданные, viewport, JSON-LD, провайдер корзины
   page.tsx          главная страница
+  shop/page.tsx     страница магазина
   globals.css       стили, шрифты, анимации
   not-found.tsx     404
 components/         секции и UI-компоненты
+  shop.tsx          каталог, фильтры и карточка товара
+  shop-teaser.tsx   блок магазина на главной
+  cart-provider.tsx состояние корзины (localStorage)
+  cart-drawer.tsx   шторка корзины и оформление заказа
 lib/content.ts      контент по умолчанию + merge с WordPress
 lib/service-catalog.ts  каталог услуг для формы
 lib/selection.ts    выбранные услуги (localStorage)
+lib/cart.ts         корзина (localStorage)
+lib/shop.ts         цены и текст заказа для WhatsApp
 scripts/serve.mjs   сервер статического экспорта
 scripts/pull-wordpress.mjs  загрузка контента из WP
 public/             изображения, шрифты, _headers, .htaccess
+public/images/shop/ демо-изображения товаров (SVG)
 wordpress/          плагин headless-CMS
 docs/wordpress.md   инструкция по WordPress
 docs/security.md    аудит безопасности

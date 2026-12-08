@@ -9,5 +9,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: "https://akrapro.ru/shop/",
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
   ];
 }

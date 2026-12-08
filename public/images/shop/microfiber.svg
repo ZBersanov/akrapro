@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Набор микрофибры Akrapro">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="36%" r="78%">
+      <stop offset="0" stop-color="#27272b"/>
+      <stop offset="1" stop-color="#0f0f11"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A4A"/>
+      <stop offset="1" stop-color="#FF5A0A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <g stroke="#fff" stroke-width="1" opacity=".06">
+    <path d="M0 160h800M0 320h800M0 480h800M0 640h800M160 0v800M320 0v800M480 0v800M640 0v800"/>
+  </g>
+  <circle cx="620" cy="600" r="210" fill="#FF6B1A" opacity=".07"/>
+  <text x="48" y="66" fill="#F4F2EE" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="6">AKRAPRO</text>
+  <text x="48" y="94" fill="#8B8B8B" font-family="Arial, sans-serif" font-size="13" letter-spacing="3">DETAILING STORE</text>
+  <ellipse cx="400" cy="632" rx="190" ry="28" fill="#000" opacity=".4"/>
+  <g transform="rotate(-6 400 430)">
+    <rect x="220" y="430" width="360" height="150" rx="26" fill="#202024" stroke="#3a3a40" stroke-width="2"/>
+    <rect x="244" y="392" width="340" height="140" rx="24" fill="#2a2a30" stroke="#3f3f46" stroke-width="2"/>
+    <rect x="266" y="354" width="320" height="132" rx="22" fill="#34343b" stroke="#4a4a52" stroke-width="2"/>
+    <rect x="288" y="318" width="300" height="124" rx="20" fill="#3d3d45" stroke="#55555f" stroke-width="2"/>
+    <rect x="310" y="284" width="280" height="116" rx="18" fill="url(#accent)"/>
+  </g>
+  <g stroke="#0d0d0f" stroke-width="2" opacity=".35">
+    <path d="M340 306h220M330 336h240M320 366h250"/>
+  </g>
+  <g fill="#fff" opacity=".12">
+    <circle cx="360" cy="320" r="2.5"/><circle cx="420" cy="312" r="2"/><circle cx="500" cy="334" r="2.5"/>
+    <circle cx="470" cy="360" r="2"/><circle cx="380" cy="352" r="2.5"/>
+  </g>
+  <text x="48" y="742" fill="#8B8B8B" font-family="Arial, sans-serif" font-size="13" letter-spacing="3">МИКРОФИБРА</text>
+</svg>

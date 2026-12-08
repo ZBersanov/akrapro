@@ -1,15 +1,20 @@
 ﻿"use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/content";
 import { allServiceNames } from "@/lib/service-catalog";
 import { readSelection, SELECTION_EVENT } from "@/lib/selection";
-import { Phone } from "./icons";
+import { useCart } from "./cart-provider";
+import { Cart, Phone } from "./icons";
 
 export function MobileCta() {
   const [visible, setVisible] = useState(false);
   const [pickedCount, setPickedCount] = useState(0);
+  const pathname = usePathname();
+  const { count, openCart } = useCart();
+  const isShop = (pathname || "").startsWith("/shop");
 
   useEffect(() => {
     const sync = () => setPickedCount(readSelection().filter((name) => allServiceNames.has(name)).length);
@@ -62,17 +67,33 @@ export function MobileCta() {
               <Phone className="h-4 w-4" />
               Позвонить
             </a>
-            <a
-              href="#contacts"
-              className="flex h-11 flex-[1.4] items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-[#17130f]"
-            >
-              Записаться
-              {pickedCount > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#17130f] px-1.5 text-[11.5px] font-bold text-accent">
-                  {pickedCount}
-                </span>
-              )}
-            </a>
+            {isShop ? (
+              <button
+                type="button"
+                onClick={openCart}
+                className="flex h-11 flex-[1.4] items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-[#17130f]"
+              >
+                <Cart className="h-4 w-4" />
+                Корзина
+                {count > 0 && (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#17130f] px-1.5 text-[11.5px] font-bold text-accent">
+                    {count > 99 ? "99+" : count}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <a
+                href="#contacts"
+                className="flex h-11 flex-[1.4] items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-[#17130f]"
+              >
+                Записаться
+                {pickedCount > 0 && (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#17130f] px-1.5 text-[11.5px] font-bold text-accent">
+                    {pickedCount}
+                  </span>
+                )}
+              </a>
+            )}
           </div>
         </motion.div>
       )}

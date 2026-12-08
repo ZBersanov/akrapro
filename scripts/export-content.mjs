@@ -5,8 +5,9 @@
  *   npm run wp:template   → wordpress/content-template.json
  *
  * Paste that file into "Настройки → Akrapro Content" and save. Arrays
- * (services, works, media.episodes, school.courses, nav, marquee, trust)
- * replace the local lists entirely, so the template contains every item.
+ * (services, works, media.episodes, school.courses, shop.products, nav,
+ * marquee, trust) replace the local lists entirely, so the template contains
+ * every item.
  */
 
 import fs from "node:fs";
@@ -47,6 +48,7 @@ const document = {
   works: content.works,
   media: content.media,
   school: content.school,
+  shop: content.shop,
   trust: content.trust,
   ytChannel: content.ytChannel,
 };

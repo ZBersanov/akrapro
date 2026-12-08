@@ -65,6 +65,27 @@
 - Валидация имени, телефона и хотя бы одной услуги.
 - Fallback, если браузер заблокировал окно WhatsApp.
 - Файлы: `lib/service-catalog.ts`, `lib/selection.ts`.
+- Сообщение в WhatsApp: `Нужны услуги:` и каждая услуга с новой строки
+  (`• ...`), без перечисления через запятую.
+
+### Магазин (2026-12-08)
+
+- Новая страница **`/shop/`** (`app/shop/page.tsx`) + блок `ShopTeaser` на
+  главной.
+- Каталог: категории, поиск, карточки, модалка на ПК и полноэкранный оверлей
+  на мобильных (`components/shop.tsx`).
+- Корзина: `components/cart-provider.tsx`, `components/cart-drawer.tsx`,
+  `lib/cart.ts`. Хранится в `localStorage`, счётчик в шапке, шторка на всех
+  страницах.
+- Оформление: имя, телефон, самовывоз/доставка по Грозному, адрес доставки,
+  комментарий. WhatsApp-сообщение собирает `lib/shop.ts`.
+- Меню: пункт «Магазин» добавляется автоматически, даже если в CMS его нет
+  (`withShopNav` в `lib/content.ts`).
+- Товары: раздел `shop` в контенте и CMS. Демо-товары лежат в `lib/content.ts`,
+  изображения — `public/images/shop/*.svg` (заменяются из медиатеки WP).
+- CMS 1.3.0: магазин, поиск по полям, сворачиваемые разделы и позиции,
+  перемещение/дублирование, бэкапы (5 версий), экспорт JSON, `Ctrl+S`.
+- Архивы: `wordpress/akrapro-content-1.3.0.zip` и `-flat.zip`.
 
 ### Медиа
 
@@ -308,14 +329,21 @@ npm run typecheck
 
 ```text
 app/page.tsx                 секции страницы
-app/layout.tsx               metadata, JSON-LD, BuildGuard
+app/shop/page.tsx            страница магазина
+app/layout.tsx               metadata, JSON-LD, BuildGuard, CartProvider
 app/globals.css              стили, анимации, stale-HTML repair
 components/service-picker.tsx
 components/booking-form.tsx
+components/shop.tsx          каталог и карточка товара
+components/shop-teaser.tsx   блок магазина на главной
+components/cart-provider.tsx состояние корзины
+components/cart-drawer.tsx   шторка корзины и заказ в WhatsApp
 components/media-section.tsx
 components/reveal.tsx
 components/build-guard.tsx
 lib/content.ts               контент + merge WordPress
+lib/cart.ts                  корзина (localStorage)
+lib/shop.ts                  цены и текст заказа
 lib/build.ts                 BUILD_ID
 lib/service-catalog.ts
 lib/selection.ts

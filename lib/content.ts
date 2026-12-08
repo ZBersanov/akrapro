@@ -26,6 +26,7 @@ const baseSite = {
 const baseNav = [
   { label: "Услуги", href: "#services" },
   { label: "Работы", href: "#portfolio" },
+  { label: "Магазин", href: "/shop/" },
   { label: "Медиа", href: "#media" },
   { label: "Школа", href: "#school" },
   { label: "Контакты", href: "#contacts" },
@@ -488,6 +489,208 @@ const baseTrust = [
   "Материалы мировых брендов",
 ];
 
+export type ShopGalleryImage = {
+  src: string;
+  srcSet?: string;
+  webpSrcSet?: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+};
+
+export type ShopProduct = {
+  id: string;
+  title: string;
+  category: string;
+  price: number;
+  oldPrice: number;
+  badge: string;
+  description: string;
+  specs: string[];
+  image: string;
+  imageSrcSet?: string;
+  imageWebpSrcSet?: string;
+  imageSizes?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+  gallery: ShopGalleryImage[];
+};
+
+const shopImageSizes = "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw";
+
+const baseShop: {
+  eyebrow: string;
+  title: string[];
+  lead: string;
+  pickupNote: string;
+  deliveryNote: string;
+  products: ShopProduct[];
+} = {
+  eyebrow: "Магазин",
+  title: ["Товары,", "которые мы используем сами"],
+  lead:
+    "Автохимия, аксессуары и материалы из студии Akrapro. Самовывоз в Грозном или доставка по городу — детали согласуем в WhatsApp.",
+  pickupNote: "Самовывоз: г. Грозный, ул. Ханкальская, 81",
+  deliveryNote: "Доставка по Грозному — стоимость и время согласуем в WhatsApp.",
+  products: [
+    {
+      id: "shampoo",
+      title: "Шампунь для бесконтактной мойки",
+      category: "Автохимия",
+      price: 1490,
+      oldPrice: 1890,
+      badge: "Хит",
+      description:
+        "Концентрированный шампунь для бесконтактной мойки. Мягко снимает дорожную грязь, не пересушивает ЛКП и не оставляет разводов.",
+      specs: ["Объём: 1 л", "Концентрат, pH-нейтральный", "Расход: до 40 моек"],
+      image: "/images/shop/shampoo.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Шампунь для бесконтактной мойки Akrapro",
+      gallery: [{ src: "/images/shop/shampoo.svg", alt: "Шампунь для бесконтактной мойки Akrapro" }],
+    },
+    {
+      id: "ceramic",
+      title: "Керамическое покрытие 9H",
+      category: "Автохимия",
+      price: 4900,
+      oldPrice: 5900,
+      badge: "Новинка",
+      description:
+        "Профессиональный состав для защиты ЛКП и стёкол. Даёт глубокий блеск, гидрофобный эффект и защиту до 12 месяцев.",
+      specs: ["Объём: 50 мл", "Защита до 12 месяцев", "Для ЛКП и стёкол"],
+      image: "/images/shop/ceramic.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Керамическое покрытие Akrapro 9H",
+      gallery: [{ src: "/images/shop/ceramic.svg", alt: "Керамическое покрытие Akrapro 9H" }],
+    },
+    {
+      id: "microfiber",
+      title: "Набор микрофибры, 5 шт.",
+      category: "Аксессуары",
+      price: 990,
+      oldPrice: 1290,
+      badge: "",
+      description:
+        "Плотная микрофибра для полировки, нанесения покрытий и сушки. Не оставляет ворса и царапин на чувствительном ЛКП.",
+      specs: ["5 салфеток в наборе", "Размер: 40 × 40 см", "Плотность: 500 г/м²"],
+      image: "/images/shop/microfiber.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Набор микрофибры Akrapro",
+      gallery: [{ src: "/images/shop/microfiber.svg", alt: "Набор микрофибры Akrapro" }],
+    },
+    {
+      id: "applicator",
+      title: "Аппликаторы для покрытий, 3 шт.",
+      category: "Аксессуары",
+      price: 590,
+      oldPrice: 0,
+      badge: "",
+      description:
+        "Мягкие аппликаторы для равномерного нанесения керамики, воска и жидкого стекла. Многоразовые, легко моются.",
+      specs: ["3 шт. в упаковке", "Мягкий поролон", "Многоразовые"],
+      image: "/images/shop/applicator.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Аппликаторы для нанесения покрытий Akrapro",
+      gallery: [
+        { src: "/images/shop/applicator.svg", alt: "Аппликаторы для нанесения покрытий Akrapro" },
+      ],
+    },
+    {
+      id: "mats",
+      title: "Коврики EVA Akrapro",
+      category: "Аксессуары",
+      price: 6900,
+      oldPrice: 0,
+      badge: "Под заказ",
+      description:
+        "Коврики из EVA под конкретную модель автомобиля. Не боятся воды и химии, легко моются и держат форму.",
+      specs: ["Изготовление под авто", "Материал: EVA", "Цвет на выбор"],
+      image: "/images/shop/mats.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Коврики EVA Akrapro",
+      gallery: [{ src: "/images/shop/mats.svg", alt: "Коврики EVA Akrapro" }],
+    },
+    {
+      id: "fragrance",
+      title: "Ароматизатор Akrapro Studio",
+      category: "Аксессуары",
+      price: 890,
+      oldPrice: 0,
+      badge: "",
+      description:
+        "Деревянный ароматизатор с ароматом кедра и амбры. Деликатный запах без резкости, подходит для салона любого класса.",
+      specs: ["Аромат: кедр и амбра", "До 60 дней", "Деревянный флакон"],
+      image: "/images/shop/fragrance.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Ароматизатор Akrapro Studio",
+      gallery: [{ src: "/images/shop/fragrance.svg", alt: "Ароматизатор Akrapro Studio" }],
+    },
+    {
+      id: "ppf",
+      title: "Полиуретановая плёнка, рулон",
+      category: "Материалы",
+      price: 12900,
+      oldPrice: 0,
+      badge: "Для мастеров",
+      description:
+        "Глянцевая полиуретановая плёнка для антигравийной защиты кузова. Подходит для оклейки зон риска и полной оклейки.",
+      specs: ["Ширина: 1,52 м", "Длина: 15 м", "Покрытие: глянец"],
+      image: "/images/shop/ppf.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Полиуретановая плёнка Akrapro",
+      gallery: [{ src: "/images/shop/ppf.svg", alt: "Полиуретановая плёнка Akrapro" }],
+    },
+    {
+      id: "certificate",
+      title: "Подарочный сертификат на детейлинг",
+      category: "Сертификаты",
+      price: 10000,
+      oldPrice: 0,
+      badge: "Подарок",
+      description:
+        "Сертификат на любые услуги студии. Отличный подарок для автовладельца: получатель сам выберет полировку, керамику или оклейку.",
+      specs: ["Номинал: 10 000 ₽", "Действует 12 месяцев", "На любые услуги студии"],
+      image: "/images/shop/certificate.svg",
+      imageSrcSet: "",
+      imageWebpSrcSet: "",
+      imageSizes: shopImageSizes,
+      imageWidth: 0,
+      imageHeight: 0,
+      imageAlt: "Подарочный сертификат Akrapro",
+      gallery: [{ src: "/images/shop/certificate.svg", alt: "Подарочный сертификат Akrapro" }],
+    },
+  ],
+};
+
 /* -------------------------------------------------------------------------
    WordPress overrides (build-time). Only known keys are merged, objects are
    merged recursively and arrays are replaced. Prototype-pollution keys and
@@ -551,7 +754,110 @@ function mergeOverride<T>(base: T, override: unknown): T {
   return typeof override === typeof base ? (override as T) : base;
 }
 
-const cms = normalizeCmsImages((cmsData ?? {}) as Record<string, unknown>);
+function toNumber(value: unknown, fallback = 0): number {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+  if (typeof value === "string") {
+    const normalized = value.replace(/\s+/g, "").replace(",", ".").replace(/[^\d.-]/g, "");
+    if (normalized !== "") {
+      const parsed = Number(normalized);
+      if (Number.isFinite(parsed)) return Math.round(parsed);
+    }
+  }
+  return fallback;
+}
+
+function toStringArray(value: unknown): string[] {
+  if (typeof value === "string") {
+    return value
+      .split(/\r?\n/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.trim() !== "");
+}
+
+function normalizeGallery(value: unknown, fallbackAlt: string): ShopGalleryImage[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter(isRecord)
+    .map((item) => ({
+      src: typeof item.src === "string" ? item.src : "",
+      srcSet: typeof item.srcSet === "string" ? item.srcSet : "",
+      webpSrcSet: typeof item.webpSrcSet === "string" ? item.webpSrcSet : "",
+      width: toNumber(item.width),
+      height: toNumber(item.height),
+      alt: typeof item.alt === "string" && item.alt !== "" ? item.alt : fallbackAlt,
+    }))
+    .filter((item) => item.src !== "");
+}
+
+/**
+ * The shop is a newer part of the CMS payload. Older saved content may not
+ * contain it at all, and manually edited products may omit optional fields.
+ * Fill those gaps before shape validation so one missing badge cannot hide the
+ * whole catalog.
+ */
+function normalizeCmsShop(payload: Record<string, unknown>): Record<string, unknown> {
+  const shop = payload.shop;
+  if (!isRecord(shop) || !Array.isArray(shop.products)) return payload;
+
+  const seen = new Set<string>();
+
+  const products = shop.products
+    .map((item, index) => {
+      if (!isRecord(item)) return item;
+
+      const title = typeof item.title === "string" ? item.title : "";
+      const rawId = typeof item.id === "string" ? item.id.trim() : "";
+      const baseId = /^[A-Za-z0-9_-]{1,64}$/.test(rawId) ? rawId : `product-${index + 1}`;
+      let id = baseId;
+      let suffix = 2;
+      while (seen.has(id)) id = `${baseId}-${suffix++}`;
+      seen.add(id);
+
+      const image =
+        typeof item.image === "string" && item.image.trim() !== "" ? item.image : "/og.jpg";
+      const imageAlt =
+        typeof item.imageAlt === "string" && item.imageAlt !== "" ? item.imageAlt : title;
+
+      return {
+        ...item,
+        id,
+        title,
+        category: typeof item.category === "string" ? item.category : "",
+        price: toNumber(item.price),
+        oldPrice: toNumber(item.oldPrice),
+        badge: typeof item.badge === "string" ? item.badge : "",
+        description: typeof item.description === "string" ? item.description : "",
+        specs: toStringArray(item.specs),
+        image,
+        imageSrcSet: typeof item.imageSrcSet === "string" ? item.imageSrcSet : image,
+        imageWebpSrcSet: typeof item.imageWebpSrcSet === "string" ? item.imageWebpSrcSet : "",
+        imageSizes:
+          typeof item.imageSizes === "string" && item.imageSizes !== ""
+            ? item.imageSizes
+            : shopImageSizes,
+        imageWidth: toNumber(item.imageWidth),
+        imageHeight: toNumber(item.imageHeight),
+        imageAlt,
+        gallery: normalizeGallery(item.gallery, imageAlt),
+      };
+    })
+    .filter(
+      (product) =>
+        isRecord(product) &&
+        typeof product.title === "string" &&
+        product.title.trim() !== ""
+    );
+
+  return { ...payload, shop: { ...shop, products } };
+}
+
+const cms = normalizeCmsShop(
+  normalizeCmsImages((cmsData ?? {}) as Record<string, unknown>)
+);
 
 /**
  * Older CMS payloads could omit `srcSet` (the previously used URL sanitizer
@@ -599,7 +905,31 @@ export const site = {
   ...mergedSite,
   whatsapp: normalizeWhatsapp(mergedSite.whatsapp),
 };
-export const nav = mergeOverride(baseNav, cms.nav);
+
+type NavItem = { label: string; href: string };
+
+/**
+ * The shop is a new page, but existing WordPress content has a saved menu
+ * without it. Keep the menu item present until the customer adds it in CMS.
+ */
+function withShopNav(items: ReadonlyArray<NavItem>): NavItem[] {
+  const list = [...items];
+  const hasShop = list.some((item) => item.href.replace(/\/+$/, "") === "/shop");
+  if (hasShop) return list;
+
+  const shopItem: NavItem = { label: "Магазин", href: "/shop/" };
+  const portfolioIndex = list.findIndex((item) => item.href === "#portfolio");
+  if (portfolioIndex !== -1) {
+    list.splice(portfolioIndex + 1, 0, shopItem);
+    return list;
+  }
+  list.push(shopItem);
+  return list;
+}
+
+export const nav = withShopNav(
+  mergeOverride(baseNav, cms.nav) as ReadonlyArray<NavItem>
+);
 export const hero = mergeOverride(baseHero, cms.hero);
 export const marquee = mergeOverride(baseMarquee, cms.marquee);
 export const studio = mergeOverride(baseStudio, cms.studio);
@@ -608,6 +938,7 @@ export const services = mergeOverride(baseServices, cms.services);
 export const works = mergeOverride(baseWorks, cms.works);
 export const media = mergeOverride(baseMedia, cms.media);
 export const school = mergeOverride(baseSchool, cms.school);
+export const shop = mergeOverride(baseShop, cms.shop);
 export const trust = mergeOverride(baseTrust, cms.trust);
 
 export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
