@@ -72,16 +72,16 @@
         "animate": true
       },
       {
-        "value": 37,
+        "value": 14,
         "suffix": "",
         "label": "мастеров в штате",
         "animate": true
       },
       {
-        "value": 2017,
+        "value": 2018,
         "suffix": "",
         "label": "год основания",
-        "animate": false
+        "animate": true
       }
     ]
   },
