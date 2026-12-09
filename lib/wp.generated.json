@@ -442,7 +442,7 @@
       {
         "index": "01",
         "title": "Базовый курс «ДЕТЕЙЛЕР»",
-        "image": "/images/school/course-basic.jpg",
+        "image": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-1024x768.png",
         "price": "100000 ₽",
         "duration": "10–12 дней",
         "points": [
@@ -463,16 +463,17 @@
           "1 месяц дистанционной помощи по телефону.",
           "После окончании выдаётся настоящий сертификат что прошли обучение в тюнинг ателье AKRAPRO"
         ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-basic.jpg",
+        "imageId": 27,
+        "imageSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-1024x768.png 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-300x225.png 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-768x576.png 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish.png 1448w",
+        "imageWebpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-300x225.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-768x576.webp 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish-1024x768.webp 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polish.webp 1448w",
         "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
+        "imageWidth": 1448,
+        "imageHeight": 1086
       },
       {
         "index": "02",
         "title": "Заливка сколов",
-        "image": "/images/school/course-chips.jpg",
+        "image": "https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-1024x576.png",
         "price": "100 000 ₽",
         "duration": "10–12 дней",
         "points": [
@@ -481,16 +482,17 @@
           "Инструменты и набор для заливки сколов",
           "Сертификат после обучения о том, что прошли обучение"
         ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-chips.jpg",
+        "imageId": 25,
+        "imageSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-1024x576.png 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-300x169.png 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-768x432.png 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-1536x864.png 1536w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka.png 1672w",
+        "imageWebpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-300x169.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-768x432.webp 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-1024x576.webp 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka-1536x864.webp 1536w, https://cms.akrapro.ru/wp-content/uploads/2026/12/zalivka.webp 1672w",
         "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
+        "imageWidth": 1672,
+        "imageHeight": 941
       },
       {
         "index": "03",
         "title": "Курс автоателье",
-        "image": "/images/school/course-atelier.jpg",
+        "image": "https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-1024x768.png",
         "price": "100 000 ₽",
         "duration": "2 недели",
         "points": [
@@ -501,16 +503,17 @@
           "Качественная покраска пластика",
           "Консультации по открытию дела"
         ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-atelier.jpg",
+        "imageId": 26,
+        "imageSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-1024x768.png 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-300x225.png 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-768x576.png 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie.png 1448w",
+        "imageWebpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-300x225.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-768x576.webp 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie-1024x768.webp 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/atelie.webp 1448w",
         "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
+        "imageWidth": 1448,
+        "imageHeight": 1086
       },
       {
         "index": "04",
         "title": "Оклейка полиуретановой плёнкой",
-        "image": "/images/school/course-ppf.jpg",
+        "image": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-1024x768.png",
         "price": "180 000 ₽",
         "duration": "Индивидуально",
         "points": [
@@ -518,16 +521,17 @@
           "Сравнение и выбор плёнок",
           "Самостоятельная оклейка передней части"
         ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-ppf.jpg",
+        "imageId": 28,
+        "imageSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-1024x768.png 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-300x225.png 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-768x576.png 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik.png 1448w",
+        "imageWebpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-300x225.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-768x576.webp 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik-1024x768.webp 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/polik.webp 1448w",
         "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
+        "imageWidth": 1448,
+        "imageHeight": 1086
       },
       {
         "index": "05",
         "title": "Оклейка виниловой плёнкой",
-        "image": "/images/school/course-vinyl.jpg",
+        "image": "https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-1024x768.png",
         "price": "150 000 ₽",
         "duration": "Индивидуально",
         "points": [
@@ -535,11 +539,12 @@
           "Сравнение разных плёнок",
           "Советы по закупу инструмента"
         ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-vinyl.jpg",
+        "imageId": 24,
+        "imageSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-1024x768.png 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-300x225.png 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-768x576.png 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl.png 1448w",
+        "imageWebpSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-150x150.webp 150w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-300x225.webp 300w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-768x576.webp 768w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl-1024x768.webp 1024w, https://cms.akrapro.ru/wp-content/uploads/2026/12/vinyl.webp 1448w",
         "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
+        "imageWidth": 1448,
+        "imageHeight": 1086
       }
     ],
     "imageId": 0
