@@ -422,18 +422,6 @@
         "posterSizes": "(min-width: 1024px) 33vw, 50vw",
         "posterWidth": 336,
         "posterHeight": 188
-      },
-      {
-        "id": "WBFuS0bdhzE",
-        "title": "тест",
-        "note": "тест",
-        "poster": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1.avif",
-        "posterAlt": "тест",
-        "posterId": 23,
-        "posterSrcSet": "https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1.avif 336w, https://cms.akrapro.ru/wp-content/uploads/2026/12/hqdefault-1-300x168.avif 300w",
-        "posterSizes": "(min-width: 1024px) 33vw, 50vw",
-        "posterWidth": 336,
-        "posterHeight": 188
       }
     ]
   },
@@ -485,12 +473,13 @@
         "index": "02",
         "title": "Заливка сколов",
         "image": "/images/school/course-chips.jpg",
-        "price": "70 000 ₽",
-        "duration": "12–15 дней",
+        "price": "100 000 ₽",
+        "duration": "10–12 дней",
         "points": [
+          "Основы заливки сколов",
           "Практика на реальных автомобилях",
-          "Инструменты MIRKA и набор для краски",
-          "Сертификат и диплом школы"
+          "Инструменты и набор для заливки сколов",
+          "Сертификат после обучения о том, что прошли обучение"
         ],
         "imageId": 0,
         "imageSrcSet": "/images/school/course-chips.jpg",
@@ -500,30 +489,16 @@
       },
       {
         "index": "03",
-        "title": "Чип-тюнинг и диагностика",
-        "image": "/images/school/course-diagnostics.jpg",
-        "price": "95 000 ₽",
-        "duration": "15 дней",
-        "points": [
-          "Принцип работы ДВС и диагностика",
-          "Stage 1/2/3, EGR, DPF, AdBlue",
-          "3 месяца поддержки после обучения"
-        ],
-        "imageId": 0,
-        "imageSrcSet": "/images/school/course-diagnostics.jpg",
-        "imageSizes": "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-        "imageWidth": 0,
-        "imageHeight": 0
-      },
-      {
-        "index": "04",
         "title": "Курс автоателье",
         "image": "/images/school/course-atelier.jpg",
-        "price": "75 000 ₽",
+        "price": "100 000 ₽",
         "duration": "2 недели",
         "points": [
-          "Перетяжка потолка и стоек",
-          "Руль и клаксон из экокожи",
+          "Теоретическая часть перетяжки салонов",
+          "Демонтаж и монтаж салонов",
+          "Перетяжка потолка и стоек (практика - ученик будет делать сам)",
+          "Работа на швейной машинке",
+          "Качественная покраска пластика",
           "Консультации по открытию дела"
         ],
         "imageId": 0,
@@ -533,13 +508,13 @@
         "imageHeight": 0
       },
       {
-        "index": "05",
+        "index": "04",
         "title": "Оклейка полиуретановой плёнкой",
         "image": "/images/school/course-ppf.jpg",
         "price": "180 000 ₽",
         "duration": "Индивидуально",
         "points": [
-          "Теория и практика оклейки «броней»",
+          "Теория и практика оклейки «бронь пленки»",
           "Сравнение и выбор плёнок",
           "Самостоятельная оклейка передней части"
         ],
@@ -550,7 +525,7 @@
         "imageHeight": 0
       },
       {
-        "index": "06",
+        "index": "05",
         "title": "Оклейка виниловой плёнкой",
         "image": "/images/school/course-vinyl.jpg",
         "price": "150 000 ₽",
