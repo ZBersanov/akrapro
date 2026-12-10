@@ -82,6 +82,12 @@
         "suffix": "",
         "label": "год основания",
         "animate": true
+      },
+      {
+        "value": 3,
+        "suffix": "",
+        "label": "локации в Грозном",
+        "animate": true
       }
     ]
   },
