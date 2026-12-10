@@ -8,7 +8,7 @@ import { ArrowUpRight, Check, Close, WhatsApp } from "./icons";
 import { ServicePicker } from "./service-picker";
 
 const fieldClass =
-  "h-12 w-full rounded-[14px] border border-white/10 bg-white/[0.04] px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink/55 focus:border-white/25";
+  "h-12 w-full min-w-0 rounded-[14px] border border-white/10 bg-white/[0.04] px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink/55 focus:border-white/25";
 
 export function BookingForm() {
   const [sent, setSent] = useState(false);
@@ -100,7 +100,7 @@ export function BookingForm() {
   }
 
   return (
-    <div className="rounded-[24px] border border-white/10 bg-[#141416] p-5 sm:rounded-[28px] sm:p-8">
+    <div className="min-w-0 rounded-[24px] border border-white/10 bg-[#141416] p-5 sm:rounded-[28px] sm:p-8">
       <h3 className="text-[21px] font-semibold leading-tight text-ink sm:text-[23px]">
         Оставьте заявку
       </h3>
@@ -109,8 +109,8 @@ export function BookingForm() {
       </p>
 
       <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-7">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block min-w-0">
             <span className="block text-[12.5px] font-medium text-ink/55">Имя</span>
             <input
               name="name"
@@ -124,7 +124,7 @@ export function BookingForm() {
             />
           </label>
 
-          <label className="block">
+          <label className="block min-w-0">
             <span className="block text-[12.5px] font-medium text-ink/55">Телефон</span>
             <input
               name="phone"
@@ -179,7 +179,7 @@ export function BookingForm() {
             rows={3}
             maxLength={600}
             placeholder="Марка авто, что хотите сделать"
-            className="mt-2 block w-full resize-none rounded-[14px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-ink/55 focus:border-white/25"
+            className="mt-2 block w-full min-w-0 resize-none rounded-[14px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-ink/55 focus:border-white/25"
           />
         </label>
 

@@ -27,7 +27,7 @@ export function Contacts() {
             <span className="eyebrow text-ink/60">Контакты</span>
           </div>
 
-          <h2 className="mt-5 max-w-[16ch] font-display text-[clamp(2.35rem,6vw,5.4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
+          <h2 className="mt-5 max-w-[16ch] break-words hyphens-auto font-display text-[clamp(2.1rem,6vw,5.4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
             Ваш автомобиль заслуживает{" "}
             <span className="text-accent">лучшего.</span>
           </h2>
@@ -38,8 +38,8 @@ export function Contacts() {
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <Reveal className="order-2 lg:order-1 lg:col-span-5">
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          <Reveal className="order-2 min-w-0 lg:order-1 lg:col-span-5">
             <div className="border-y border-white/10">
               {rows.map((row) => {
                 const Icon = row.icon;
@@ -49,9 +49,9 @@ export function Contacts() {
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.05] text-ink/55">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <span>
+                      <span className="min-w-0">
                         <span className="block text-[12.5px] text-ink/40">{row.label}</span>
-                        <span className="mt-1 block text-[15px] font-medium text-ink/85 transition-colors duration-300 group-hover:text-accent sm:text-[16px]">
+                        <span className="mt-1 block break-words text-[15px] font-medium text-ink/85 transition-colors duration-300 group-hover:text-accent sm:text-[16px]">
                           {row.value}
                         </span>
                       </span>
@@ -88,7 +88,7 @@ export function Contacts() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.08} className="order-1 lg:order-2 lg:col-span-7">
+          <Reveal delay={0.08} className="order-1 min-w-0 lg:order-2 lg:col-span-7">
             <BookingForm />
           </Reveal>
         </div>
