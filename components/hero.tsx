@@ -8,6 +8,27 @@ import { ArrowDown, ArrowUpRight } from "./icons";
 import { MediaImage } from "./media-image";
 import { MaskLine } from "./reveal";
 
+/**
+ * CMS stores the hero title as one string per visual line. The design accents
+ * the last word of the last line (previously hardcoded as «удар»).
+ */
+function HeroLine({ text, accent }: { text: string; accent: boolean }) {
+  if (!accent) return <>{text}</>;
+
+  const words = text.trim().split(/\s+/);
+  const last = words.pop();
+
+  if (!last) return null;
+  if (words.length === 0) return <span className="text-accent">{last}</span>;
+
+  return (
+    <>
+      {words.join(" ")}{" "}
+      <span className="text-accent">{last}</span>
+    </>
+  );
+}
+
 export function Hero() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
@@ -65,14 +86,12 @@ export function Hero() {
           </div>
 
           <div className="mt-auto max-w-[900px] pb-10 pt-16 sm:pb-14 sm:pt-20">
-            <h1 className="h1 text-ink">
-              <span className="sr-only">{hero.title.join(" ")}</span>
-              <span aria-hidden className="block">
-                <MaskLine animateOnMount>Блеск, который</MaskLine>
-                <MaskLine delay={0.08} animateOnMount>
-                  держит <span className="text-accent">удар</span>
+            <h1 className="h1 break-words hyphens-auto text-[clamp(2.1rem,6.4vw,6.2rem)] text-ink">
+              {hero.title.map((line, index) => (
+                <MaskLine key={`${index}-${line}`} delay={0.06 * index}>
+                  <HeroLine text={line} accent={index === hero.title.length - 1} />
                 </MaskLine>
-              </span>
+              ))}
             </h1>
 
             <p
@@ -87,11 +106,11 @@ export function Hero() {
               style={{ animationDelay: "0.9s" }}
             >
               <a href="#contacts" className="btn btn-primary btn-lg w-full sm:w-auto">
-                Записаться
+                {hero.primary || "Записаться"}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a href="#portfolio" className="btn btn-outline btn-lg w-full sm:w-auto">
-                Смотреть работы
+                {hero.secondary || "Смотреть работы"}
                 <ArrowDown className="h-4 w-4" />
               </a>
             </div>
